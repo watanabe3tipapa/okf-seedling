@@ -1,0 +1,30 @@
+/* Term chips: distinguish OKF specification terms from site-coined terms. */
+.term-okf {
+  background: #e8f0fe;
+  border: 1px solid #1a56db;
+  border-radius: 4px;
+  color: #174ea6;
+  font-weight: 600;
+  padding: 0 4px;
+}
+
+.term-orig {
+  background: #e6f4ea;
+  border: 1px dashed #137333;
+  border-radius: 4px;
+  color: #0d652d;
+  font-weight: 600;
+  padding: 0 4px;
+}
+
+.term-legend {
+  background: #f8f9fa;
+  border: 1px solid #dee2e6;
+  border-radius: 0.5rem;
+  margin: 1rem 0;
+  padding: 0.75rem 1rem;
+}
+
+.term-legend p {
+  margin: 0.25rem 0;
+}

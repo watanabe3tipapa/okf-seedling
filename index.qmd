@@ -158,6 +158,10 @@ OKF と RAG は競合ではなく、OKF バンドルが RAG の精度を左右�
 
 60 を超える事業・約 6,500 テーブルを支える DMM の取り組み（[Zenn 記事](https://zenn.dev/dmmdata/articles/dmm-metadata-management)）を紹介します。物理メタデータと業務知識の分離、YAML によるテーブル定義、`unknown` の許容など、大規模運用での落としどころを読み解きます。[実践事例の章を読む](tutorial/case-study-dmm.qmd){.btn .btn-outline-primary .btn-sm role="button"}
 
+## コラム: 「なえだねばこ」と「育苗室」
+
+育苗箱（なえだねばこ）と育苗室の概念と使い分けを整理するコラムです。規模と構造の話を中心に、自分の理解を深める行動を最優先に置くという企図を語ります。[コラムを読む](tutorial/column-seedling.qmd){.btn .btn-outline-primary .btn-sm role="button"}
+
 ## DeepSeek V4.1 Flash はこう考える
 
 *「AI はこう考える」シリーズ。* 本サイトの制作を支援した DeepSeek V4.1 Flash が、OKF と知識バンドルの価値を率直に論じます。

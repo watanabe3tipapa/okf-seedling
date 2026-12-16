@@ -57,6 +57,8 @@ website:
             text: 5. Apple Notes を育てる
           - href: tutorial/case-study-dmm.qmd
             text: "実践事例: DMM"
+          - href: tutorial/column-seedling.qmd
+            text: "コラム: なえだねばこと育苗室"
       - href: tutorial/okf-rag.qmd
         text: Synergy
       - href: tutorial/why-seedling.qmd
@@ -79,6 +81,7 @@ format:
     css:
       - assets/grid.css
       - assets/peek.css
+      - assets/term.css
     toc: true
     toc-depth: 3
     anchor-sections: true

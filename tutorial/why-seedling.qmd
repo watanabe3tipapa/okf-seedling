@@ -55,3 +55,4 @@ flowchart LR
 - まだ芽も出ていない段階から始めるなら、[0. What is OKF](00-what-is-okf.qmd)
 - 実際に種をまくなら、[1. Create a Bundle](01-create-bundle.qmd)
 - 育てた知識をエージェントに渡すなら、[OKF × RAG Synergy](okf-rag.qmd)
+- なえだねばこと育苗室の使い分けと規模・構造の考え方は、[コラム:「なえだねばこ」と「育苗室」](column-seedling.qmd)で整理します
