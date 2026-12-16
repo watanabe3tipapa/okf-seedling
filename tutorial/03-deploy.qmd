@@ -26,4 +26,4 @@ GitHub Actions から `wrangler` で直接デプロイします(git 連携ビル
    - `CLOUDFLARE_API_TOKEN` … **Pages:Edit** 権限を持つ API トークン
    - `CLOUDFLARE_ACCOUNT_ID` … Account ID
 3. `main` への push で `deploy-cloudflare-pages.yml` が自動デプロイ(プロジェクト未作成時は自動作成)
-4. シークレット未設定時はジョブはスキップされる(失敗しない)
+4. シークレット未設定時はジョブをスキップします(失敗はしません)

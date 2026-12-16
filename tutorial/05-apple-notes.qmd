@@ -40,7 +40,7 @@ Apple「メモ」アプリを開き、**「OKF 苗箱」という名前の新規
 macOS には標準で入っています。ターミナルで確認:
 
 ```bash
-osascript --version   # AppleScript の実行環境。入っていれば version が表示される
+osascript --version   # AppleScript の実行環境。入っていれば version を表示します
 node --version        # Node.js。okf-seedling の検証に必要(なければ brew install node)
 quarto --version      # Quarto。okf-seedling の実行基盤(なければ brew install quarto)
 ```
@@ -211,7 +211,7 @@ rg -ni "api[_-]?key|token|password|secret|BEGIN .*PRIVATE" concepts/ okf/ || ech
 - **秘密情報リスク**が最大の課題です。ガードを厳格にしても、人間のミスはゼロにできません。「育てる」のは**自分専用の閉じた知識**にとどめてください
 - 本文の HTML→Markdown 整形は簡易的なヒューリスティックです。複雑なレイアウトのメモは手動修正が必要
 - macOS バージョンが上がると JXA の返す HTML 構造が変わることがあります
-- OKF 6 型は汎用メモ向けに設計されていないため、`type` の明示指定で折り合いをつけます
+- OKF 6 型は汎用メモを想定していないため、`type` の明示指定で折り合いをつけます
 
 ## まとめ
 

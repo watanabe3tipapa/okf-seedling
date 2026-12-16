@@ -12,7 +12,7 @@ const CONTAINER_SELECTOR = "#quarto-document-content";
 const META_SELECTOR = ".concept-meta";
 const META_JSON_SELECTOR = ".concept-meta-json";
 
-// ページ全体から知識を抽出する関数(ブラウザコンテキスト内で実行される)
+// ページ全体から知識を抽出する関数(ブラウザコンテキスト内で実行します)
 // 注意: evaluate はこの関数と引数のみをシリアライズするため、全て内部で完結させる。
 export const extractFn = ({ containerSelector, metaSelector, metaJsonSelector } = {}) => {
   const text = (el) => (el.textContent || "").replace(/\s+/g, " ").trim();

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // gen-schema.mjs
 // Generates the schema table inside _extensions/okf/okf-meta.lua from
-// tools/okf-types.json so the Quarto filter is driven by the single type registry.
+// tools/okf-types.json so the single type registry drives the Quarto filter.
 //
 // Usage:
 //   node tools/gen-schema.mjs            # write the schema block into okf-meta.lua

@@ -3,6 +3,7 @@
   "diagram_type": "workflow",
   "meta": {
     "title": "qmd から公開までのビルドワークフロー",
+    "output": "assets/archify/bundle-pipeline.html",
     "quality_profile": "showcase",
     "views": [
       {
@@ -27,7 +28,7 @@
           "stamp",
           "agent"
         ],
-        "note": "同じソースから生成される okf/ バンドルが、RAG やエージェントの入口になる。"
+        "note": "同じソースから生成する okf/ バンドルが、RAG やエージェントの入口になる。"
       },
       {
         "id": "warn-path",

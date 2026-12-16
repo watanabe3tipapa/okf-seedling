@@ -15,7 +15,7 @@
 //   * YAML frontmatter present, `type` present and registered
 //   * type-specific required frontmatter (shared + per-type from the registry)
 //   * required provenance/headings conventions (warnings where stylistically soft)
-//   * internal markdown links resolve inside the bundle (or are declared external)
+//   * internal markdown links resolve inside the bundle (or the bundle declares them external)
 //
 // As a linter for information bundles it also warns on quality signals:
 //   * stale_after が期限切れ(鮮度)
@@ -23,7 +23,7 @@
 //   * 本文が空(学習可能性)
 //   * 未登録 type / 推奨見出し / provenance 形式(規約からの逸脱)
 //
-// Errors exit 1 (CI ゲート)。Warnings は成功のまま報告されます(品質シグナル)。
+// Errors exit 1 (CI ゲート)。Warnings は成功扱いのまま報告します(品質シグナル)。
 //
 // Upgrading to a new OKF version:
 //   1. add the version to tools/okf-version.json (`supported` and bump `current`)
@@ -172,7 +172,7 @@ function checkNotesUntracked() {
     const tracked = out.split(/\r?\n/).filter(Boolean);
     if (tracked.length > 0) {
       console.error("notes/ validation FAILED:");
-      for (const f of tracked) console.error(`  - ${f} が git 追跡されています`);
+      for (const f of tracked) console.error(`  - ${f} を git が追跡しています`);
       console.error(
         "notes/ はローカル専用のシークレット領域です。追跡を外すには:\n  git rm -r --cached notes",
       );
@@ -200,7 +200,7 @@ async function main() {
   let ruleVersion = null;
 
   if (!declared) {
-    warnings.push(`okf_version が宣言されていません(okf/index.md)。current=${CURRENT} として検証します`);
+    warnings.push(`okf_version の宣言がありません(okf/index.md)。current=${CURRENT} として検証します`);
     ruleVersion = CURRENT;
   } else if (SUPPORTED.includes(declared)) {
     ruleVersion = declared;

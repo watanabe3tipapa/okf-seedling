@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "配信データフロー: モノレポから利用者・AIへ",
+    "subtitle": "出典記事の運用（CODEOWNERSレビュー、sync_to_agent、Release Please）をゲートとして描いたもの",
+    "output": "assets/archify/dmm-delivery-flow.html",
+    "quality_profile": "showcase"
+  },
+  "stages": [
+    { "label": "書く" },
+    { "label": "レビュー・検査" },
+    { "label": "配信する" },
+    { "label": "届ける" }
+  ],
+  "nodes": [
+    { "id": "author", "type": "external", "label": "書き手", "sublabel": "事業部・各チーム", "stage": 0, "row": 0, "tag": "PRで修正・追加" },
+    { "id": "repo", "type": "database", "label": "metadataモノレポ", "sublabel": "catalog / domain", "stage": 0, "row": 2, "tag": "SSoT" },
+    { "id": "review", "type": "security", "label": "CODEOWNERS", "sublabel": "パス別レビュー", "stage": 1, "row": 0, "tag": "責務を分離" },
+    { "id": "diff_ci", "type": "security", "label": "差分CI", "sublabel": "変更差分のみ検査", "stage": 1, "row": 2, "tag": "unknownを許容" },
+    { "id": "sync_gate", "type": "security", "label": "sync_to_agent", "sublabel": "trueのみ同期", "stage": 2, "row": 0, "tag": "まずSTGへ" },
+    { "id": "release", "type": "messagebus", "label": "Release Please", "sublabel": "Release PR", "stage": 2, "row": 2, "tag": "確認後に本番" },
+    { "id": "catalog_out", "type": "cloud", "label": "Knowledge Catalog", "sublabel": "登録メタデータ", "stage": 3, "row": 0, "tag": "SSoTから生成" },
+    { "id": "plugin_out", "type": "backend", "label": "ナレッジプラグイン", "sublabel": "分析AI向け", "stage": 3, "row": 2, "tag": "GCS経由が現状" },
+    { "id": "site_out", "type": "frontend", "label": "社内ナレッジサイト", "sublabel": "生成ドキュメント", "stage": 3, "row": 4, "tag": "人間向けカタログ" }
+  ],
+  "flows": [
+    { "id": "author-pr", "from": "author", "to": "repo", "label": "PRを提出", "classification": "mainへの変更提案", "variant": "default" },
+    { "id": "repo-review", "from": "repo", "to": "review", "label": "レビュー依頼", "classification": "パス別CODEOWNERS", "variant": "security" },
+    { "id": "repo-ci", "from": "repo", "to": "diff_ci", "label": "差分を検査", "classification": "全件ではなく差分のみ", "variant": "security" },
+    { "id": "review-sync", "from": "review", "to": "sync_gate", "label": "承認済み", "classification": "検証を通過", "variant": "security" },
+    { "id": "ci-sync", "from": "diff_ci", "to": "sync_gate", "label": "条件を満たす変更", "classification": "提出条件を満たす", "variant": "security" },
+    { "id": "sync-release", "from": "sync_gate", "to": "release", "label": "STGで確認", "classification": "AIの挙動を確認", "variant": "dashed" },
+    { "id": "release-catalog", "from": "release", "to": "catalog_out", "label": "本番同期", "classification": "タグ付け後に同期", "variant": "emphasis" },
+    { "id": "release-plugin", "from": "release", "to": "plugin_out", "label": "GCS経由で同期", "classification": "Context Setは将来", "variant": "dashed" },
+    { "id": "release-site", "from": "release", "to": "site_out", "label": "本番同期", "classification": "生成ドキュメントを配信", "variant": "emphasis" }
+  ],
+  "cards": [
+    { "dot": "rose", "title": "ゲートは3つ", "items": ["CODEOWNERSレビューが、パスごとの検証主体を決めます", "差分CIは全件の不足で止めず、分からない項目のunknownを許容します", "sync_to_agentが、AIに読ませてよい範囲を制御します"] },
+    { "dot": "cyan", "title": "配信の流れ", "items": ["mainへのマージで、同期可のファイルだけがまずSTGへ入ります", "STGで分析AIの挙動を確認し、Release PRを経て本番へ同期します", "Release PleaseがRelease PRとタグ付けを担います"] },
+    { "dot": "amber", "title": "出典と留保", "items": ["出典はDMM Data Blogの記事（2026-12-14）です", "出典記事は、Knowledge CatalogのContext SetはGA待ちで現状はGCS経由と紹介します", "この図は記事の現在地に基づく要約であり、最新運用は出典で確認してください"] }
+  ]
+}

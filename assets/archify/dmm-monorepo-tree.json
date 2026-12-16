@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "diagram_type": "tree",
+  "meta": {
+    "title": "モノレポツリー: catalogとdomain",
+    "subtitle": "出典記事のディレクトリ構成を「含む関係」として可視化したもの。線は呼び出しではなく包含を表す",
+    "output": "assets/archify/dmm-monorepo-tree.html",
+    "quality_profile": "showcase"
+  },
+  "layout": { "direction": "right" },
+  "nodes": [
+    { "id": "metadata", "label": "metadata/", "sublabel": "OKFベースのモノレポ" },
+    { "id": "catalog", "label": "catalog/", "parent": "metadata", "sublabel": "物理構造ベース" },
+    { "id": "domain", "label": "domain/<サービス名>/", "parent": "metadata", "sublabel": "サービスごとの業務知識" },
+    { "id": "cross_domain", "label": "cross-domain/<テーマ名>/", "parent": "metadata", "sublabel": "サービス横断の業務知識" },
+    { "id": "cat_sources", "label": "sources/<DB名>/", "parent": "catalog", "sublabel": "オンプレDB・RDS等の取り込み元" },
+    { "id": "cat_bigquery", "label": "bigquery/", "parent": "catalog", "sublabel": "BigQuery側の物理構造" },
+    { "id": "cat_primary", "label": "primary/<データセット>/", "parent": "cat_bigquery", "sublabel": "データレイク層 (一次テーブル)" },
+    { "id": "cat_marts", "label": "marts/<データセット>/", "parent": "cat_bigquery", "sublabel": "データマート層" },
+    { "id": "source_tables", "label": "tables/<テーブル名>/", "parent": "cat_sources", "sublabel": "source.yaml と table.yaml" },
+    { "id": "primary_tables", "label": "tables/<一次テーブル>/", "parent": "cat_primary", "sublabel": "dataset.yaml と table.yaml" },
+    { "id": "mart_tables", "label": "tables/<マート名>/", "parent": "cat_marts", "sublabel": "table.yaml (YAML SSoT)" },
+    { "id": "dom_service", "label": "jaffle_shop/ (例)", "parent": "domain", "sublabel": "記事の例示サービス" },
+    { "id": "dom_knowledge", "label": "knowledge/", "parent": "dom_service", "sublabel": "用語・指標・業務仕様" },
+    { "id": "dom_golden", "label": "golden-queries/", "parent": "dom_service", "sublabel": "再利用する公式SQL" },
+    { "id": "dom_reports", "label": "reports/", "parent": "dom_service", "sublabel": "分析レポート・考察" },
+    { "id": "cross_knowledge", "label": "knowledge/", "parent": "cross_domain", "sublabel": "横断テーマの業務知識" },
+    { "id": "cross_golden", "label": "golden-queries/", "parent": "cross_domain", "sublabel": "横断の再利用SQL" },
+    { "id": "cross_reports", "label": "reports/", "parent": "cross_domain", "sublabel": "横断レポート" }
+  ],
+  "cards": [
+    { "dot": "cyan", "title": "分離の基準", "items": ["catalog/ は物理構造で切るため、組織変更でファイルが動きません", "domain/ はサービスやテーマで切り、業務知識を束ねます", "同じマートを複数サービスが使う場合も置き場所で迷いません"] },
+    { "dot": "emerald", "title": "OKFサンプルとの対応", "items": ["knowledge/ は公式サンプルの metrics/ に対応します", "golden-queries/ は computations/ に対応します", "reports/ は独自に追加した分析レポート置き場です"] },
+    { "dot": "amber", "title": "YAML SSoTの位置", "items": ["テーブル定義を table.yaml に集約し、CIで構造チェックできます", "Markdownやカタログへの登録データはYAMLから生成・同期します", "OKFとは共存し、共通項目を揃えて将来の寄せも意識します"] }
+  ]
+}

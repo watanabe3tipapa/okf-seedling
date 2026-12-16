@@ -4,6 +4,9 @@ project:
   resources:
     - assets/archify/tool-overview.html
     - assets/archify/bundle-pipeline.html
+    - assets/archify/dmm-concept-graph.html
+    - assets/archify/dmm-monorepo-tree.html
+    - assets/archify/dmm-delivery-flow.html
   render:
     - "*.qmd"
     # notes/ は秘密領域のため公開物(_site)に絶対に含めない
@@ -52,6 +55,8 @@ website:
             text: 4. Online Editor
           - href: tutorial/05-apple-notes.qmd
             text: 5. Apple Notes を育てる
+          - href: tutorial/case-study-dmm.qmd
+            text: "実践事例: DMM"
       - href: tutorial/okf-rag.qmd
         text: Synergy
       - href: tutorial/why-seedling.qmd

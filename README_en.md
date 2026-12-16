@@ -17,9 +17,9 @@ okf-seedling is a Quarto template tool that grows your documents into **OKF (Ope
 
 ### Why "seedling" (育苗箱)?
 
-A seedling box is a small container that **guards and raises seeds until they are ready to be transplanted into the field**. It is not a warehouse for finished goods — it is a waypoint in growth.
+A seedling box is a small container that **guards and raises seeds until you transplant them into the field**. It is not a warehouse for finished goods — it is a waypoint in growth.
 
-This tool is the same. Documents are not "created and abandoned" — **we water the sprout, thin the weak, and stay until it bears fruit.** Your knowledge grows in this box, then is transplanted into the "field": public sites, RAG pipelines, and agents. ([Vision article](https://watanabe3tipapa.github.io/okf-seedling/tutorial/why-seedling.html))
+This tool is the same. Documents are not "created and abandoned" — **we water the sprout, thin the weak, and stay until it bears fruit.** Your knowledge grows in this box, and you then transplant it into the "field": public sites, RAG pipelines, and agents. ([Vision article](https://watanabe3tipapa.github.io/okf-seedling/tutorial/why-seedling.html))
 
 | Seedling-box activity | okf-seedling equivalent |
 |---|---|
@@ -37,7 +37,7 @@ OKF is a **data-expression standard**; RAG is a **consumption-side reasoning arc
 - **OKF** = data-side foundation: how knowledge is held, exchanged, and updated
 - **RAG** = consumption-side foundation: retrieving that knowledge to generate answers
 
-Structuring knowledge in OKF stabilizes RAG's filter, ranking, and context design. **RAG accuracy is governed by "the quality of the fragments,"** and OKF guarantees that quality by spec. ([OKF × RAG Synergy article](https://watanabe3tipapa.github.io/okf-seedling/tutorial/okf-rag.html), with real bundle examples)
+Structuring knowledge in OKF stabilizes RAG's filter, ranking, and context design. **"The quality of the fragments" governs RAG accuracy,** and OKF guarantees that quality by spec. ([OKF × RAG Synergy article](https://watanabe3tipapa.github.io/okf-seedling/tutorial/okf-rag.html), with real bundle examples)
 
 ### A linter for knowledge bundles
 
@@ -69,7 +69,7 @@ This tool does not only "build" — it checks that things are **properly formed*
 | [Node.js](https://nodejs.org/) | >= 20 | `node --version` |
 | Git | optional (deploy/contributing) | `git --version` |
 
-On macOS both can be installed with `brew install quarto node`. On Windows / Linux use the official installers, or see [Quarto's install guide](https://quarto.org/docs/get-started/).
+On macOS you can install both with `brew install quarto node`. On Windows / Linux use the official installers, or see [Quarto's install guide](https://quarto.org/docs/get-started/).
 
 ### 1. Create the bundle skeleton
 
@@ -77,7 +77,7 @@ On macOS both can be installed with `brew install quarto node`. On Windows / Lin
 quarto use template watanabe3tipapa/okf-seedling
 ```
 
-Run it in an empty directory — it extracts just the skeleton (`concepts/`, `tools/`, `_quarto.yml`, …). The template is fetched from GitHub automatically, so **git clone is not required** (only clone for development/contributing — see [Contributing](#contributing)).
+Run it in an empty directory — it extracts just the skeleton (`concepts/`, `tools/`, `_quarto.yml`, …). Quarto fetches the template from GitHub automatically, so **you do not need git clone** (clone only when you develop or contribute — see [Contributing](#contributing)).
 
 ### 2. Render both the human HTML and the machine bundle
 

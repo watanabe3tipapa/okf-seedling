@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "OKF概念グラフ: DMM実践事例 (Jaffle Shop)",
+    "subtitle": "出典記事の例をOKF概念として再構成した図。色はOKF型の対応、エッジは参照と物理系譜を表す",
+    "output": "assets/archify/dmm-concept-graph.html",
+    "quality_profile": "showcase",
+    "legend": {
+      "entries": {
+        "frontend": { "label": "業務知識 (Metric)" },
+        "backend": { "label": "計算 (Attested Computation)" },
+        "database": { "label": "テーブル (catalog)" },
+        "security": { "label": "運用 (Playbook)" },
+        "external": { "label": "未知 (unknown)" }
+      }
+    }
+  },
+  "components": [
+    { "id": "unknown_ok", "type": "external", "label": "unknownの許容", "sublabel": "不足は推測で埋めない", "pos": [270, 120], "size": [160, 64], "tag": "差分CIとセット" },
+    { "id": "codeowners", "type": "security", "label": "CODEOWNERSレビュー", "sublabel": "検証の主体を分ける", "pos": [615, 120], "size": [160, 64], "tag": "代表者1名で承認可" },
+    { "id": "sync_gate", "type": "security", "label": "sync_to_agent配信", "sublabel": "Playbook: 配信制御", "pos": [960, 120], "size": [160, 64], "tag": "trueのみAIへ" },
+    { "id": "source_orders", "type": "database", "label": "取り込み元orders", "sublabel": "sources/jaffle_db", "pos": [40, 330], "size": [160, 64], "tag": "RDS等が取り込み元" },
+    { "id": "primary_orders", "type": "database", "label": "一次orders", "sublabel": "bigquery/primary", "pos": [270, 330], "size": [160, 64], "tag": "PK: order_id" },
+    { "id": "mart_orders", "type": "database", "label": "マートorders", "sublabel": "bigquery/marts", "pos": [500, 330], "size": [160, 64], "tag": "1行=1注文" },
+    { "id": "daily_sales_sql", "type": "backend", "label": "日次集計SQL", "sublabel": "golden-query", "pos": [730, 330], "size": [160, 64], "tag": "statusで絞り込み" },
+    { "id": "daily_sales_def", "type": "frontend", "label": "日次売上", "sublabel": "knowledge / Metric", "pos": [960, 330], "size": [160, 64], "tag": "税抜・税込を明記" }
+  ],
+  "boundaries": [
+    { "kind": "region", "label": "catalog/ 物理メタデータ", "wraps": ["source_orders", "primary_orders", "mart_orders"] },
+    { "kind": "region", "label": "domain/ 業務知識", "wraps": ["daily_sales_sql", "daily_sales_def"] }
+  ],
+  "connections": [
+    { "id": "source-to-primary", "from": "source_orders", "to": "primary_orders", "label": "取り込み", "variant": "emphasis" },
+    { "id": "primary-to-mart", "from": "primary_orders", "to": "mart_orders", "label": "マート化", "variant": "emphasis" },
+    { "id": "mart-to-sql", "from": "mart_orders", "to": "daily_sales_sql", "label": "参照", "variant": "default" },
+    { "id": "sql-to-def", "from": "daily_sales_sql", "to": "daily_sales_def", "label": "定義を実装", "variant": "default" },
+    { "id": "unknown-to-primary", "from": "unknown_ok", "to": "primary_orders", "label": "unknown可", "variant": "dashed", "fromSide": "bottom", "toSide": "top" },
+    { "id": "review-to-sql", "from": "codeowners", "to": "daily_sales_sql", "label": "レビュー", "variant": "security", "fromSide": "bottom", "toSide": "top" },
+    { "id": "sync-to-def", "from": "sync_gate", "to": "daily_sales_def", "label": "配信許可", "variant": "security", "fromSide": "bottom", "toSide": "top" }
+  ],
+  "cards": [
+    { "dot": "cyan", "title": "OKFベースの読み方", "items": ["ノードは1概念1ファイルとして切り出した概念、色はOKF型への対応です", "エッジは物理系譜（左）と参照・定義（右）を表します", "バンドルを編集すれば、この図も再生成できます"] },
+    { "dot": "emerald", "title": "信頼信号の置き換え", "items": ["CODEOWNERSレビューが検証主体となり、generatedとverifiedを分けます", "unknownの許容が、推測で埋めない運用を表します", "sync_to_agentが、AIに読ませる範囲を制御します"] },
+    { "dot": "amber", "title": "出典と再構成", "items": ["出典はDMM Data Blogの記事（2026-12-14）です", "frontmatter値に相当する情報は、記事のJaffle Shop例に基づく再構成です", "DMMの実際のファイル内容を示すものではありません"] }
+  ]
+}

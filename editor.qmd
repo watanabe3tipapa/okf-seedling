@@ -34,7 +34,7 @@ Quarto Editor PE を使い、ブラウザから OKF 概念ファイルを直接�
 
 - GitHub OAuth 認証が必要です
 - 編集対象は `.qmd` ファイルです
-- コミット後は CI 検証（`validate-okf.mjs`）が自動実行されます
+- コミット後、CIは検証（`validate-okf.mjs`）を自動実行します
 :::
 
 [チュートリアルを読む](tutorial/04-online-editor.qmd){.btn .btn-outline-primary}

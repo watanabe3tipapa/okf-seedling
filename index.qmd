@@ -10,7 +10,7 @@ description: OKF（Open Knowledge Format）v0.2 準拠の知識バンドルを�
 
 ドキュメントを **エージェントに読める形で整え、公開する** Quarto テンプレートツールです。
 
-LLM やエージェントに知識を読ませたいのに、検索がズレて回答がハズレる — それは文章が悪いのではなく、**知識が「形式」に沿って整理されていない**からです。
+LLM やエージェントに知識を読ませたいのに、検索がズレて回答がハズレる — それは文章が悪いのではなく、**知識を「形式」に沿って整理していない**からです。
 
 - **Why**: 人間向けの文章のままでは、エージェントは概念の区切り・メタ情報・鮮度を正しく読めない
 - **What**: OKF（Open Knowledge Format）は知識を「1 概念 1 ファイル + frontmatter」に構造化する形式
@@ -70,7 +70,7 @@ flowchart LR
 
 エージェントにも人間にも読める形で、ドキュメント群をひとまとめにした知識パッケージです（知識バンドル = OKF バンドル、以下「OKF バンドル」）。
 `okf/` ディレクトリ(index.md / log.md / concepts/*.md)に機械可読な Markdown として自動生成され、
-人間向けの HTML と **同じ source(.qmd)** から同時に出力されます。
+人間向けの HTML と **同じ source(.qmd)** から同時に生成します。
 
 - **concept 単位で構造化** … API / Playbook / Metric / Attested Computation を 1 ファイル 1 概念で記述
 - **frontmatter が辞書** … type・対象・作成日などのメタ情報を機械が解釈
@@ -88,7 +88,7 @@ flowchart LR
 
 ### 2 種類のバンドル
 
-OKF では知識のまとまりを「**知識バンドル**」と「**情報バンドル**」の 2 つに区別します（OKF SPEC では Knowledge Bundle と呼ばれるもので、このサイトでは知識バンドルと呼びます）。
+OKF では知識のまとまりを「**知識バンドル**」と「**情報バンドル**」の 2 つに区別します（OKF SPEC ではこのまとまりを Knowledge Bundle と呼び、このサイトでは知識バンドルと呼びます）。
 
 - **知識バンドル（Curated Knowledge Bundle）** — 人間やエージェントがキュレートした「知識」の集まり。Concept Documents(.md)＋YAML frontmatter＋Markdown body（Schema / Examples / Citations / Prose）＋`index.md` / `log.md` で構成され、ここが okf-seedling の出力対象です
 - **情報バンドル（Information / Data Bundle）** — キュレート前の「生データ」や外部情報源。Wiki / Confluence、BigQuery などの DB スキーマ、API 仕様書、生データ・ログ、ポリシー・標準規格を含みます
@@ -118,17 +118,17 @@ flowchart LR
 
 | # | 問い | 答える場所 |
 |---|---|---|
-| 1 | 何から作られたか？ | `sources`（出典） |
+| 1 | 何を根拠に作ったか？ | `sources`（出典） |
 | 2 | どれだけ信頼できるか？ | `generated` / `verified`（生成者・検証者） |
 | 3 | まだ正しいか？ | `stale_after`（鮮度期限） |
 | 4 | 現在のバージョンか？ | `status`（draft → stable → deprecated） |
-| 5 | 正規の方法で計算されたか？ | Attested Computation 概念型（`runtime` / `executor` / `attester`） |
+| 5 | 正規の方法で計算したか？ | Attested Computation 概念型（`runtime` / `executor` / `attester`） |
 
 ### 相関の本質
 
 - 知識バンドルは情報バンドルを **参照（references）** する
 - OKF v0.2 の trust signals がその参照に **信頼性の証跡** を与える
-- 信頼性は「スコア」ではなく **観測可能な事実** として記録される
+- OKFは、信頼性を「スコア」ではなく **観測可能な事実** として記録します
 - これにより、エージェントは本文を読む前に frontmatter だけで **採用/棄却の判断** ができる
 
 ::: {.grid}
@@ -145,7 +145,7 @@ flowchart LR
 
 ::: {.g-col-6 .g-col-md-4 .card}
 ## Deploy
-GitHub Pages と Cloudflare Pages に並行デプロイ。`quarto render` の出力を公開するだけで、人間用 HTML と `okf/` バンドルの両方が配信されます。frontmatter は HTML にも出力され、Playwright による知識蓄積にも対応。[3. Deploy の手順を見る](tutorial/03-deploy.qmd)
+GitHub Pages と Cloudflare Pages に並行デプロイ。`quarto render` の出力を公開するだけで、人間用 HTML と `okf/` バンドルの両方を配信します。HTMLにもfrontmatterを出力し、Playwrightによる知識蓄積にも対応します。[3. Deploy の手順を見る](tutorial/03-deploy.qmd)
 :::
 
 :::
@@ -153,6 +153,10 @@ GitHub Pages と Cloudflare Pages に並行デプロイ。`quarto render` の出
 ## OKF × RAG Synergy
 
 OKF と RAG は競合ではなく、OKF バンドルが RAG の精度を左右する **RAG-ready な知識基盤**になる補完関係です。実バンドル例でシナジーを分解します。[OKF × RAG Synergy の記事を読む](tutorial/okf-rag.qmd)
+
+## 実践事例: DMM のメタデータ管理と OKF
+
+60 を超える事業・約 6,500 テーブルを支える DMM の取り組み（[Zenn 記事](https://zenn.dev/dmmdata/articles/dmm-metadata-management)）を紹介します。物理メタデータと業務知識の分離、YAML によるテーブル定義、`unknown` の許容など、大規模運用での落としどころを読み解きます。[実践事例の章を読む](tutorial/case-study-dmm.qmd){.btn .btn-outline-primary .btn-sm role="button"}
 
 ## DeepSeek V4.1 Flash はこう考える
 
@@ -164,7 +168,7 @@ OKF と RAG は競合ではなく、OKF バンドルが RAG の精度を左右�
 
 ::: {.g-col-12 .g-col-md-6 .card}
 ## #1 OKF と知識バンドルの価値
-frontmatter と 1 概念 1 ファイルは何を可能にするか。モデル更新で削られるもの・削られないもの、規格の役割を「廃棄と監査」から考える。
+frontmatter と 1 概念 1 ファイルは何を可能にするか。モデル更新が削るもの・削らないもの、規格の役割を「廃棄と監査」から考える。
 [#1 を読む](tutorial/ai-perspective.qmd){.btn .btn-outline-primary .btn-sm role="button"}
 :::
 
@@ -345,7 +349,7 @@ OKF バンドルは「1 概念 1 ファイル + frontmatter」なので、概念
 | [API Schema](concepts/api-schema.qmd) | 入出力の型・JSON スキーマ | データの形を機械に正確に伝えたい。例: `users` オブジェクトの JSON スキーマとカラム型を単一の真実として持つ |
 | [Playbook](concepts/playbook.qmd) | 手順書・対処手順 | 手順や判断を構造化したい。例: データ鮮度アラートを受け取ったときの triage 手順 |
 | [Metric](concepts/metric.qmd) | 指標の定義 | 指標の定義・単元・鮮度を機械に解釈させたい。例: 売上総利益率（gross margin）の定義と更新周期 |
-| [Attested Computation](concepts/attested-computation.qmd) | 検証可能な計算定義 | 計算値が正規の方法で計算されたかを検証したい。例: 売上の集計 SQL を executor / attester 付きで記録し、再実行して照合する |
+| [Attested Computation](concepts/attested-computation.qmd) | 検証可能な計算定義 | 計算値の計算方法が正規か検証したい。例: 売上の集計 SQL を executor / attester 付きで記録し、再実行して照合する |
 
 ## Quick Start
 

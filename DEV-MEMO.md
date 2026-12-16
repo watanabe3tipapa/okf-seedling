@@ -106,7 +106,7 @@ okf-seedling/                        ← quarto use template 対象 (ルート=Q
 - GitHub Pages: https://watanabe3tipapa.github.io/okf-seedling/ 公開済み
 - Cloudflare Pages: https://okf-seedling.pages.dev/ **公開済み**(2026-08-11、GH Actions 経由で `pages project create` + deploy / 31 files)。git 連携ビルドは停止済み
 - GitHub Actions の `deploy-cloudflare-pages.yml` はシェルベース(`npx wrangler@4.120.1` を直接実行)に変更。シークレット `CLOUDFLARE_API_TOKEN` / `CLOUDFLARE_ACCOUNT_ID` 未設定時は `::notice::` を出してジョブ成功のままスキップする
-- ※ `if:` 内での `secrets` 参照は GitHub Actions の validation で弾かれる(ジョブ生成 0 件で "workflow file issue")ため使用しない
+- ※ GitHub Actions の validation は `if:` 内での `secrets` 参照を弾く(ジョブ生成 0 件で "workflow file issue")ため使用しない
 - **決定: Cloudflare は git 連携ビルドを停止し、GitHub Actions(`deploy-cloudflare-pages.yml`)に一本化**。シークレット設定後に初回デプロイ(プロジェクトは自動 `pages project create`)
 - **追記(2026-08-24)**: 上記「停止済み」だったが、実際には git 連携ビルド(Worker Builds)の接続が Cloudflare 側に残っており、push のたびに「The build token selected for this build has been deleted or rolled and cannot be used for this build」で失敗していた。**本番への影響なし**(正式経路は GH Actions → wrangler のみ。pages.dev への最新反映も確認済み)。失敗ビルドが公開を上書きすることはないが、放置すると将来トークンを修復した際に**別のビルド設定による二重デプロイ**のリスクがあるため、ダッシュボード Workers & Pages → `okf-seedling` → Settings → Builds で **Git 接続を切断**すること
 
@@ -146,7 +146,7 @@ okf-seedling/                        ← quarto use template 対象 (ルート=Q
 ## M7: LP ダークテーマ(hatch-marimo-sandbox 踏襲)
 
 - 参照: https://watanabe3tipapa.github.io/hatch-marimo-sandbox/ の配色(ダーク + 青→紫グラデーション)
-- 実装: `assets/styles.css` で CSS 変数 + Bootstrap 変数(`--bs-*`)を上書き。`theme: cosmo` は維持し、スタイルシートが最後に読み込まれるのを利用
+- 実装: `assets/styles.css` で CSS 変数 + Bootstrap 変数(`--bs-*`)を上書き。`theme: cosmo` は維持し、Quarto がスタイルシートを最後に読み込む仕様を利用
 - パレット: bg `#0f1117` / panel `#1c202b` / border `#2a2f3d` / text `#e8eaf0` / dim `#9aa2b5` / accent `#4f8cff` / accent2 `#8b5cf6`
 - navbar-brand はグラデーションテキスト、カードは panel 背景 + 角丸 12px、テーブルは border 色 + セル本文色を明色に
 - 注意: テーブルは Bootstrap のセル実色が cosmo の濃色に勝つため `.table th/td` は `!important` で上書き
@@ -257,7 +257,7 @@ okf-seedling/                        ← quarto use template 対象 (ルート=Q
   - **独立ページにはしない**(LP 内セクションに留める。navbar 7項目以上増やさない)
   - **fetch 不使用の post-render 注入**: `file://` でも動作・非同期フラッシュなし。プレースホルダ未検出時は警告のみ exit 0(CI 非破壊)。注入ブロックへの再置換で冪等
   - **`pipeline/knowledge/` は使わない**(gitignored のローカル成果物のため。バンドル `.md` が唯一の source)
-  - 再利用は `quarto use template` 派生に最初から同梱される `tools/gen-peek.mjs` + 手順ドキュメントで提供(利用者は `_quarto.yml` 2行 + セクションコピーのみ)
+  - 再利用は、`quarto use template` 派生に最初から同梱する `tools/gen-peek.mjs` + 手順ドキュメントでまかないます(利用者は `_quarto.yml` 2行 + セクションコピーのみ)
 - セキュリティ: カード DOM 構築は `textContent` のみ(XSS 回避)。JSON 注入時に `<` を `\u003c` エスケープ(`</script>` 突破防止)
 - 鮮度チップ: `stale_after >= now` なら ok 色、期限切れは「/ 要更新」表示、未設定は neutral
 
@@ -266,7 +266,7 @@ okf-seedling/                        ← quarto use template 対象 (ルート=Q
 - 目的: リポジトリルート直下に「クローンされないシークレット領域」を設け、ユーザーが自由に使える受け皿を作る。M8〜M10 で繰り返し浮上した「秘密情報の git 流出」懸念に対する安全側の設計
 - 実装
   - `.gitignore` に `/notes/`(テンプレート同梱なので派生バンドルにも自動で効く)
-  - `_quarto.yml` render に `!notes/` `!notes/**`。**重要な落とし穴**: Quarto の `render: ["*.qmd"]` はサブディレクトリ再帰マッチ(concepts/・tutorial/ がレンダされる証拠)のため、除外しないと git 管理外でも `_site/` 公開物に載ってしまう
+  - `_quarto.yml` render に `!notes/` `!notes/**`。**重要な落とし穴**: Quarto の `render: ["*.qmd"]` はサブディレクトリ再帰マッチ(concepts/・tutorial/ をレンダする証拠)のため、除外しないと git 管理外でも `_site/` 公開物に載ってしまう
   - `validate-okf.mjs` 冒頭で `git ls-files -- notes/` を検査 → 追跡ファイルがあればエラー終了(`git add -f` 事故の保険)。CI の Validate step でも自動的に効く。git 不在・非 git 環境はスキップ(非破壊)
   - ローカルには注意書き付き `notes/README.md`(未追跡)。clone 先に notes/ 自体がないのは正常
   - `tutorial/01-create-bundle.qmd` に「秘密領域 notes/」セクション(`#secret-notes`)
@@ -308,7 +308,7 @@ okf-seedling/                        ← quarto use template 対象 (ルート=Q
   - mermaid 可読性: 変更前 cluster 地色 `rgb(98,109,120)` に青ラベル `#2780e3` で **コントラスト 1.33:1** → 変更後 `#14406b` on `#eef4fb` で **9.60:1**(WCAG AAA)。ノード本文色 `#333` は据え置き
 - 注意
   - mermaid は `pre.mermaid` を **`svg.mermaid-js` に置換**するため `.mermaid svg` セレクタは一致しない(既存の `.mermaid svg` 系ルールは実質無効)
-  - テーマ CSS は SVG 内に **ID スコープ**(`#mermaid-N .cluster rect{fill:var(--mermaid-fg-color--lightest)}`)で埋め込まれるため、上書きには `svg.mermaid-js` セレクタ + `!important` が必要
+  - テーマ CSS は SVG 内に **ID スコープ**(`#mermaid-N .cluster rect{fill:var(--mermaid-fg-color--lightest)}`)で埋め込むため、上書きには `svg.mermaid-js` セレクタ + `!important` が必要
   - `subgraph` を使うページは `index.qmd` のみ(サイト全体セレクタだが影響範囲はこの図だけ)
   - Viewer の UI クロームは英語のまま。知覚的な見た目レビューは未実施
 - 版数: 0.4.3 据え置き(利用者指示によりバンプなし)
@@ -378,3 +378,31 @@ okf-seedling/                        ← quarto use template 対象 (ルート=Q
 - 未検証
   - REA の実行動作・Evidence の実データは未確認(ドキュメント記述に基づく)
   - 人間による事実確認・知覚レビューは未実施
+
+## M20: 実践事例「DMM のメタデータ管理と OKF」+ 図 3 点 + 全文の能動態化
+
+- 目的: DMM Data Blog の OKF 実践記事(Yuto さん、2026-12-14)を実践事例として章化し、記事を「OKF をベースに」視覚化する試みとして 3 パターンの図を作る。あわせてリポジトリ全体を能動態表現へ統一し、タイポチェックを入念に行う
+- 調査(2026-12-16、出典記事を直接確認)
+  - [60超の事業・約6,500テーブルを支えるDMMのデータ基盤、OKFとモノレポでメタデータ管理を始めました](https://zenn.dev/dmmdata/articles/dmm-metadata-management) … `catalog/`(物理)と `domain/`・`cross-domain/`(業務知識)の分離、テーブル定義の YAML SSoT、`CODEOWNERS` レビュー責務、`sync_to_agent` + Release Please、差分 CI と `unknown` 許容、`description` 統合とゴールデンクエリ/セマンティックレイヤーの未解決課題
+- 実装
+  - `tutorial/case-study-dmm.qmd`(新規) … 出典の要約・紹介(原文転載なし)、要旨、3 パターンの図への導線、記事の要点、okf-seedling 視点での読みどころ(対比表)、持ち帰りチェックリスト、限界と出典
+  - 図 3 点(Archify、仕様 JSON + 自己完結 HTML を `assets/archify/` に同梱)
+    - `dmm-concept-graph` … Jaffle Shop 例を OKF 概念として再構成した概念グラフ(型の対応色、参照・物理系譜のエッジ、`unknown`/検証/配信の注記)
+    - `dmm-monorepo-tree` … `catalog/` と `domain/` のディレクトリ構成を包含の木として可視化
+    - `dmm-delivery-flow` … モノレポから Knowledge Catalog / ナレッジプラグイン / 社内サイトへの配信と、レビュー・差分 CI・配信フラグのゲート
+  - `_quarto.yml` … Tutorial メニューに「実践事例: DMM」、resources に図 3 点の HTML を追加
+  - `index.qmd` … Synergy 節の後に実践事例セクションを追加
+  - 全文の能動態化 … README(日英)、DEV-MEMO、`index.qmd`、`editor.qmd`、チュートリアル全般、概念 2 件、ツール類のコメント/警告メッセージ、ダイアグラム仕様のカード文言を、主語のある能動文へ書き換え(`bundle-pipeline.json` に `meta.output` を追加し再生成可能にした)
+- 決定事項
+  - 記事は要約・紹介に留め、原文を転載しない。数値・構成は出典記事に基づく紹介とし、本サイトで独立検証していないと明示
+  - 概念グラフの frontmatter 相当情報は記事の Jaffle Shop 例に基づく再構成であり、DMM の実際のファイル内容ではないと図と章の両方に明示
+  - 能動態化の例外 … Cloudflare エラーメッセージ引用、REA 適用範囲の引用語句「許可されたソフト」、潜在形(できる・読める等)、「にも…にも」の並列、状態描写は維持
+  - 図の生成レシート類(`*.finalize*.json` 等)はコミットしない(既存の visual-check sidecar と同じ扱い)。仕様 JSON + HTML のみ追跡
+  - `okf/` バンドルは概念 2 件の文言変更に合わせて再生成(`okf/log.md` の日付エントリはノイズのため都度復元)
+- 検証
+  - Archify finalize(showcase)… 概念グラフ / ツリー / データフロー / ビルドワークフロー再生成のすべてで validate・deliver・check・browser-check 通過
+  - `quarto render` / `validate-okf` / `gen-schema --check` 通過、`okf/` バンドルは概念変更分のみ同期
+  - タイポチェック … codespell 対象ファイルすべて 0 件。textlint(二重助詞・接続助詞)は変更行に新規指摘なし(残る 10 件は既存の文体警告で誤字ではない)。括弧・引用符・バッククォート対応、行末空白、内部リンク(local)も確認済み
+- 未検証
+  - 図の知覚的な見た目レビュー(人手/画像レビュー)は未実施。機械検証(browser-check)の範囲
+  - 出典記事の数値・構成を本サイトで独立検証してはいない

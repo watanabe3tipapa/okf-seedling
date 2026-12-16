@@ -24,7 +24,7 @@ categories:
 ::: {.callout-note}
 ## エディタが対応する操作
 
-Quarto Editor PE は GitHub リポジトリ内の `.qmd` ファイルを**直接読み書き**できます。編集後はコミットして即座に GitHub 上に反映されます。
+Quarto Editor PE は GitHub リポジトリ内の `.qmd` ファイルを**直接読み書き**できます。編集後はコミットし、即座に GitHub 上に反映します。
 :::
 
 ## ステップ 1: バンドルリポジトリを準備する
@@ -37,7 +37,7 @@ Quarto Editor PE は GitHub リポジトリ内の `.qmd` ファイルを**直接
 quarto use template watanabe3tipapa/okf-seedling
 ```
 
-生成されたディレクトリを自分の GitHub アカウントに push します。
+生成したディレクトリを自分の GitHub アカウントに push します。
 
 ```bash
 cd my-knowledge-bundle
@@ -65,7 +65,7 @@ Quarto Editor PE にアクセスし、GitHub OAuth で認証します。
 
 ### 雛形から始める
 
-`concepts/` には 6 種の concept 雛形が置かれています。
+このリポジトリは `concepts/` に 6 種の concept 雛形を置きます。
 
 | ファイル | 型 | 用途 |
 |---|---|---|
@@ -80,7 +80,7 @@ Quarto Editor PE にアクセスし、GitHub OAuth で認証します。
 
 1. **frontmatter を先に埋める**: `title`, `description`, `type`, `status` などは冒頭の YAML ブロックに記述
 2. **1 ファイル 1 概念**: 1 つの `.qmd` に複数の概念を詰め込まない
-3. **型に応じた見出しを使う**: `tools/okf-types.json` で定義された推奨見出しに沿う
+3. **型に応じた見出しを使う**: `tools/okf-types.json` が定義する推奨見出しに沿う
 
 編集例（`concepts/playbook.qmd`）:
 
@@ -118,7 +118,7 @@ generated: 2026-08-24
 
 ## ステップ 4: コミットして保存
 
-エディタ上で保存（コミット）すると、変更が GitHub リポジトリに直接反映されます。
+エディタ上で保存（コミット）すると、エディタが変更を GitHub リポジトリに直接反映します。
 
 ```
 エディタ上で保存 → GitHub へコミット → GitHub Actions が自動レンダリング → GitHub Pages / Cloudflare Pages へデプロイ

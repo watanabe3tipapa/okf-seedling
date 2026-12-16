@@ -24,7 +24,7 @@ description: quarto use template で新しい OKF バンドルを作成する手
 quarto use template watanabe3tipapa/okf-seedling
 ```
 
-空ディレクトリで実行すると、以下の成果物が生成されます。
+空ディレクトリで実行すると、以下の成果物を生成します。
 
 - `_quarto.yml`(サイト・OKF 設定)
 - `concepts/`(concept 型の雛形 .qmd)
@@ -35,7 +35,7 @@ quarto use template watanabe3tipapa/okf-seedling
 ### このコマンドで何が起きるか
 
 - `quarto use template` は **GitHub からテンプレートを自動取得**して現在のディレクトリへ展開します。**git clone は不要**です
-- 展開に含まれるのは雛形だけです。`.quartoignore` に指定された `okf/`(生成物)・`pipeline/`(学習パイプライン)・`.github/`(CI)・`DEV-MEMO.md` は**展開されません**
+- 展開に含まれるのは雛形だけです。`.quartoignore` が指定する `okf/`(生成物)・`pipeline/`(学習パイプライン)・`.github/`(CI)・`DEV-MEMO.md` は**展開しません**
 - テンプレートは複数の候補から選ぶこともできます。まず「okf-seedling」を選んでください
 
 > 開発やコントリビューションでリポジトリ全体(CI・パイプライン込み)が欲しい場合のみ、`git clone` を使ってください。通常の利用では `quarto use template` が本命です。
@@ -105,7 +105,7 @@ stale_after: 2026-12-31
 
 **人間用 HTML では:**
 
-同じソースが `_site/concepts/api-endpoint.html` としてレンダリングされ、frontmatter はページ上部の **メタ情報ブロック**(`.concept-meta`)に表示されます。人間が読むサイトと、エージェントが読むバンドルが、**同じ 1 ファイルから同時に**生まれていることが実感できます。
+同じソースを `_site/concepts/api-endpoint.html` としてレンダリングし、frontmatterをページ上部の **メタ情報ブロック**(`.concept-meta`)に表示します。人間が読むサイトと、エージェントが読むバンドルが、**同じ 1 ファイルから同時に**生まれることを実感できます。
 
 ## リンターとして使う
 
@@ -150,7 +150,7 @@ stale_after: 2026-12-31
 
 - **fetch を使わない** post-render 注入のため、`file://` で開いても動作し、描画時の非同期フラッシュがありません
 - `<!--PEEK_DATA-->` がないページでは gen-peek は警告を出して正常終了します(CI 非破壊)。Peek セクションを置かないバンドルでも追記の害はありません
-- カードの内容はバンドル `.md` が唯一の source です。`.qmd` を直すだけで Peek・HTML・バンドルの 3 系統が同時に更新されます
+- カードの内容はバンドル `.md` が唯一の source です。`.qmd` を直すだけで Peek・HTML・バンドルの 3 系統を同時に更新します
 
 ## 秘密領域 notes/ {#secret-notes}
 
