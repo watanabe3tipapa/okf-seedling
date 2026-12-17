@@ -44,7 +44,21 @@ node tools/vault.mjs query partition pruning
 node tools/vault.mjs list
 ```
 
-`query` は BM25（依存なしの純粋な Node 実装）で `v03/concepts/` のノートを横断検索します。和文は文字バイグラムで索引付けします。
+`query` は BM25 で `v03/concepts/` のノートを横断検索します。和文は文字バイグラムで索引付けします。
+
+### 索引DB（SQLite派生インデックス）
+
+ノートが増えてきたら、SQLite の派生インデックスを作ります。
+
+```bash
+node tools/vault.mjs index
+node tools/vault.mjs query partition --type=Playbook --status=draft
+```
+
+- 索引DBは `vault/.index/okf.db`（SQLite 単一ファイル）に作られます。正本はあくまで `v03/concepts/*.qmd` であり、DB はいつでも削除して `index` コマンドで再構築できます
+- 表は `documents`（パス・タイトル・型・ステータス・鮮度・SHA-256）、`provenance`（生成/検証の来歴）、`sources`（出典参照）、`fts`（FTS5 全文索引）の 4 つです。型やステータスでの絞り込み（`--type` / `--status`）は索引DBがあるときだけ効きます
+- 索引の作り直しは一時ファイルへの書き込み後に置き換える方式のため、失敗しても前回のDBが残ります。DB のコピーがそのままバックアップになります
+- 索引には Node.js 22.5 以降（`node:sqlite`）が必要です。無い環境では `query` は従来のメモリ上検索に自動でフォールバックします
 
 ## 向いた使い方・向かない使い方
 

@@ -229,6 +229,22 @@ flowchart LR
 
 本リポジトリ独自のツール `tools/vault.mjs` で、資料を「原本の保存 → 知識ノート化 → 目次 → 検索」の4層で蓄積できます。原本を SHA-256 ハッシュ付きで `vault/raw/` に保存し（同じ資料は二度取り込みません）、内容を `v03/concepts/` の OKF v0.3 ノートとして起こし、`vault query` で BM25 検索します。接続面は汎用 Markdown + frontmatter に絞り、Knowledge Compiler・Obsidian・Notion を連携先として想定しています（互換を標榜するものではありません）。[Vault の使い方を見る](tutorial/vault-guide.qmd){.btn .btn-outline-primary .btn-sm role="button"}
 
+## 技術スタック
+
+このツールは、追加の依存を増やさずに動くことを基本にしています。生成と検証の道具は Node.js 標準ライブラリだけで書き、正本はすべて Git 管理下のテキスト（`.qmd` / `.md` / JSON）です。データベースは正本として置かず、検索のための派生インデックスとしてだけ使います。
+
+| 層 | 技術 | 役割 |
+|---|---|---|
+| 制作基盤 | Quarto（≥ 1.4） | `.qmd` のオーサリングと人間用 HTML の生成。`_extensions/okf/` の Lua フィルタが frontmatter を HTML 上のメタデータブロックとして描画します |
+| バンドル生成 | `tools/stamp-okf.mjs`（Node.js ≥ 18、依存なし） | `quarto render` の post-render で、系統ごとに `.qmd` から機械用 OKF バンドル（`.md` ミラー）を生成します |
+| 検証 | `tools/validate-okf.mjs` / `tools/gen-schema.mjs`（Node.js） | v0.2/v0.3 両系統の準拠チェックと品質警告。GitHub Actions の品質ゲート（検証・バンドル同期・スキーマ同期）として実行します |
+| 型レジストリ | `tools/okf-types.json` / `tools/okf-version.json`（JSON） | 概念型と系統対応の単一正本。生成・検証・メタデータ描画・Quarto Editor PE の同梱物がすべてこれを参照します |
+| 索引・検索 | SQLite（`node:sqlite` + FTS5、派生インデックス） | `tools/vault.mjs index` が `vault/.index/okf.db` を再構築可能に作ります。全文検索（BM25）と型・ステータス等の構造化検索に使います。無い環境ではメモリ上検索にフォールバックします |
+| 学習パイプライン | Playwright（`pipeline/`） | レンダリング済み HTML からメタデータとセクションを抽出し、概念単位で知識を蓄積します |
+| 可視化 | Mermaid / Archify 生成 HTML | アーキテクチャ図・ビルドワークフロー図・3D バンドルグラフを自己完結 HTML として配信します |
+| 編集連携 | Quarto Editor PE（別リポジトリ） | ブラウザ編集・検証・GitHub コミットを担う消費者です。本ツールの正本ツール一式を verbatim で同梱し、版単位に追随します |
+| 配信・CI | GitHub Actions → GitHub Pages / Cloudflare Pages | 並行デプロイと品質ゲートを自動実行します |
+
 ::: {.grid}
 
 ::: {.g-col-6 .g-col-md-4 .card}

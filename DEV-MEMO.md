@@ -580,3 +580,13 @@ okf-seedling/                        ← quarto use template 対象 (ルート=Q
 - `quarto render` で新節の生成を確認した。
 - 追記: 同節に「機能対応表（このツールと Quarto Editor PE での対応）」を追加した。バンドル生成・検証・`verified` 書式・信頼階層・後継指定・ルート絶対パス・拡張キー・type 無しファイル・PE での新規作成/検証/来歴編集・3D グラフ・Vault 取り込みの 12 機能について、v0.2/v0.3 系の対応有無（○/△/—）を明記した。
 - 追記2: 同節に「考察: それぞれに適した Editor 機能」表を追加した。フォーム編集・検証診断と行ジャンプ・系統フィルター・プレビュー・GitHub コミットの 5 機能について、v0.2 系での効き方（軽く安定して書き続ける）と v0.3 系での効き方（メタデータの意味を壊さず編集する）を対比した。
+- 追記3: SQLite 派生インデックスを実装した。`tools/vault.mjs index` が `vault/.index/okf.db`（`node:sqlite` + FTS5）を一時ファイル経由で置き換え方式で構築し、`query` は索引DBがある場合に FTS5 検索（`--type` / `--status` 絞り込み付き）を使い、無い場合はメモリ上 BM25 にフォールバックする。表は `documents` / `provenance` / `sources` / `fts` / `meta`。正本は従来どおり `v03/concepts/*.qmd` で、DB は再構築可能な派生物として扱う（ガイドに節を追加）。Node 22.5 未満の環境では索引コマンドのみ対象外となる。
+- 追記4: LP に「技術スタック」節を追加した。制作基盤（Quarto）・バンドル生成と検証（Node 製ツール）・型レジストリ（JSON 正本）・索引検索（SQLite 派生インデックス）・学習パイプライン（Playwright）・可視化（Mermaid / Archify）・編集連携（Quarto Editor PE）・配信と CI（GitHub Actions → 両 Pages）の構成を表形式で整理した。PE LP にも同内容の技術スタック表を追加した（PE の DEV-MEMO §74 追記）。
+
+## v0.5.2 リリース(2026-12-17)
+
+- 版数: 0.5.1 → **0.5.2**(`tools/tool-version.json` + README 日英バッジを更新)
+- v0.5.1 以降の主な内容
+  - `tools/vault.mjs` への SQLite 派生インデックス追加(`index` コマンド、`vault/.index/okf.db`、FTS5 検索と型/ステータス絞り込み。索引が無い環境ではメモリ検索へフォールバック)
+  - LP 冒頭への v0.2/v0.3 紹介・機能比較表・Editor 機能の考察の追加と、LP への技術スタック節の新設
+- 対応する PE 側の版は v0.7.16（同梱ピンは本版 0.5.2 に追随）

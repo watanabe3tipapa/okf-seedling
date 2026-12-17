@@ -17,7 +17,7 @@
 //   node tools/vault.mjs list
 
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, readFileSync, readdirSync, copyFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, readdirSync, copyFileSync, writeFileSync, renameSync, rmSync } from 'node:fs';
 import { basename, dirname, extname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -27,6 +27,8 @@ const CONCEPTS_DIR = join(ROOT, 'v03', 'concepts');
 const RAW_DIR = join(VAULT_DIR, 'raw');
 const MANIFEST_PATH = join(RAW_DIR, 'manifest.json');
 const INDEX_PATH = join(VAULT_DIR, 'index.md');
+const DB_DIR = join(VAULT_DIR, '.index');
+const DB_PATH = join(DB_DIR, 'okf.db');
 const ACTOR = 'process:okf-seedling-vault';
 const TEXT_EXTS = new Set(['.md', '.txt', '.csv', '.json', '.qmd', '.yaml', '.yml']);
 const MAX_BODY_CHARS = 20000;
@@ -220,10 +222,149 @@ function tokenize(text) {
   return tokens;
 }
 
-function cmdQuery() {
+// --- SQLite 派生インデックス ---------------------------------------------------
+// 正本は v03/concepts/*.qmd（git 管理下）。DB は再構築可能な派生索引であり、
+// 消してもソースからいつでも作り直せる。node:sqlite（Node >= 22.5）を使う。
+
+function scalarField(content, key) {
+  const m = new RegExp(`^${key}:\\s*(.+)$`, 'm').exec(content);
+  return m ? m[1].trim().replace(/^["']|["']$/g, '') : '';
+}
+
+function eventBlock(content, key) {
+  const lines = String(content).split(/\r?\n/);
+  const start = lines.findIndex((l) => new RegExp(`^${key}:`).test(l));
+  if (start === -1) return '';
+  const block = [lines[start]];
+  for (let i = start + 1; i < lines.length; i += 1) {
+    if (/^\S/.test(lines[i]) && lines[i].trim()) break;
+    block.push(lines[i]);
+  }
+  return block.join('\n');
+}
+
+function parseEvents(content, key) {
+  const block = eventBlock(content, key);
+  if (!block) return [];
+  const events = [];
+  for (const flow of block.matchAll(/\{([^}]*)\}/g)) {
+    const by = /by:\s*([^,}\s]+)/.exec(flow[1])?.[1] || '';
+    const at = /at:\s*([^,}\s]+)/.exec(flow[1])?.[1] || '';
+    if (by || at) events.push({ by, at });
+  }
+  if (!events.length) {
+    const by = /by:\s*(.+)/.exec(block)?.[1]?.trim().replace(/^["']|["']$/g, '') || '';
+    const at = /at:\s*(.+)/.exec(block)?.[1]?.trim().replace(/^["']|["']$/g, '') || '';
+    if (by || at) events.push({ by, at });
+  }
+  return events;
+}
+
+function parseSources(content) {
+  const block = eventBlock(content, 'sources');
+  if (!block) return [];
+  const out = [];
+  let current = null;
+  for (const line of block.split('\n')) {
+    const id = /^\s*-\s*id:\s*(.+)$/.exec(line)?.[1]?.trim();
+    const resource = /^\s*resource:\s*(.+)$/.exec(line)?.[1]?.trim().replace(/^["']|["']$/g, '');
+    const title = /^\s*title:\s*(.+)$/.exec(line)?.[1]?.trim().replace(/^["']|["']$/g, '');
+    if (id) { current = { id, resource: '', title: '' }; out.push(current); }
+    if (current && resource) current.resource = resource;
+    if (current && title) current.title = title;
+  }
+  return out;
+}
+
+async function loadSqlite() {
+  try {
+    const mod = await import('node:sqlite');
+    return mod.DatabaseSync;
+  } catch {
+    return null;
+  }
+}
+
+async function cmdIndex() {
+  const DatabaseSync = await loadSqlite();
+  if (!DatabaseSync) {
+    console.error('vault: node:sqlite is unavailable (Node >= 22.5 required for the index). The in-memory `query` still works.');
+    process.exit(1);
+  }
+  if (!existsSync(CONCEPTS_DIR)) { console.log('vault: no concepts directory yet.'); return; }
+  mkdirSync(DB_DIR, { recursive: true });
+  const tmpPath = join(DB_DIR, 'okf.db.tmp');
+  rmSync(tmpPath, { force: true });
+  const db = new DatabaseSync(tmpPath);
+  try {
+    db.exec('PRAGMA journal_mode=WAL');
+    db.exec(`CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);
+CREATE TABLE documents (id INTEGER PRIMARY KEY, path TEXT UNIQUE NOT NULL, title TEXT, type TEXT, status TEXT, stale_after TEXT, sha256 TEXT NOT NULL);
+CREATE TABLE provenance (document_id INTEGER NOT NULL, field TEXT NOT NULL, ord INTEGER NOT NULL, by TEXT, at TEXT);
+CREATE TABLE sources (document_id INTEGER NOT NULL, source_id TEXT, resource TEXT, title TEXT);
+CREATE VIRTUAL TABLE fts USING fts5(title, body);`);
+    db.prepare('INSERT INTO meta VALUES (?, ?)').run('schema_version', '1');
+    const insDoc = db.prepare('INSERT INTO documents (path, title, type, status, stale_after, sha256) VALUES (?, ?, ?, ?, ?, ?)');
+    const insProv = db.prepare('INSERT INTO provenance VALUES (?, ?, ?, ?, ?)');
+    const insSrc = db.prepare('INSERT INTO sources VALUES (?, ?, ?, ?)');
+    const insFts = db.prepare('INSERT INTO fts (rowid, title, body) VALUES (?, ?, ?)');
+    const names = readdirSync(CONCEPTS_DIR).filter((n) => n.endsWith('.qmd')).sort();
+    db.exec('BEGIN');
+    let count = 0;
+    for (const name of names) {
+      const abs = join(CONCEPTS_DIR, name);
+      const buf = readFileSync(abs);
+      const content = buf.toString('utf8');
+      const body = content.replace(/^---[\s\S]*?\n---/, '');
+      const info = insDoc.run(`v03/concepts/${name}`, scalarField(content, 'title'), scalarField(content, 'type'), scalarField(content, 'status'), scalarField(content, 'stale_after'), sha256Hex(buf));
+      const docId = Number(info.lastInsertRowid);
+      parseEvents(content, 'generated').forEach((e, i) => insProv.run(docId, 'generated', i, e.by, e.at));
+      parseEvents(content, 'verified').forEach((e, i) => insProv.run(docId, 'verified', i, e.by, e.at));
+      for (const s of parseSources(content)) insSrc.run(docId, s.id, s.resource, s.title);
+      insFts.run(docId, scalarField(content, 'title'), body);
+      count += 1;
+    }
+    db.exec('COMMIT');
+    console.log(`vault: indexed ${count} document(s) -> ${relPosix(ROOT, DB_PATH)}`);
+  } finally {
+    db.close();
+  }
+  renameSync(tmpPath, DB_PATH);
+  rmSync(`${DB_PATH}-wal`, { force: true });
+  rmSync(`${DB_PATH}-shm`, { force: true });
+}
+
+async function queryViaDb(words) {
+  const DatabaseSync = await loadSqlite();
+  if (!DatabaseSync || !existsSync(DB_PATH)) return null;
+  const terms = tokenize(words.join(' ')).filter(Boolean);
+  if (!terms.length) return [];
+  const match = terms.map((t) => `"${t.replace(/"/g, '')}"`).join(' OR ');
+  const limit = Number(argValue('limit') || 10);
+  const typeFilter = argValue('type');
+  const statusFilter = argValue('status');
+  const db = new DatabaseSync(DB_PATH, { readOnly: true });
+  try {
+    const rows = db.prepare(`SELECT d.path AS path, bm25(fts) AS score FROM fts
+      JOIN documents d ON d.id = fts.rowid
+      WHERE fts MATCH ? ${typeFilter ? 'AND d.type = ?' : ''} ${statusFilter ? 'AND d.status = ?' : ''}
+      ORDER BY score ASC LIMIT ?`).all(...[match, ...(typeFilter ? [typeFilter] : []), ...(statusFilter ? [statusFilter] : []), limit]);
+    return rows.map((r) => ({ name: r.path.replace('v03/concepts/', ''), score: -Number(r.score) }));
+  } finally {
+    db.close();
+  }
+}
+
+async function cmdQuery() {
   const words = positional();
   if (!words.length) { console.error('Usage: node tools/vault.mjs query <word...>'); process.exit(1); }
   const limit = Number(argValue('limit') || 10);
+  const viaDb = await queryViaDb(words).catch(() => null);
+  if (viaDb) {
+    if (!viaDb.length) { console.log('vault: no matches.'); return; }
+    for (const d of viaDb) console.log(`${d.score.toFixed(3)}\tv03/concepts/${d.name}`);
+    return;
+  }
   const queryTerms = tokenize(words.join(' '));
   if (!existsSync(CONCEPTS_DIR)) { console.log('vault: no concepts directory yet.'); return; }
 
@@ -271,12 +412,14 @@ function cmdList() {
 
 const cmd = process.argv[2];
 if (cmd === 'extract') cmdExtract();
-else if (cmd === 'query') cmdQuery();
+else if (cmd === 'query') await cmdQuery();
+else if (cmd === 'index') await cmdIndex();
 else if (cmd === 'list') cmdList();
 else {
-  console.log('Usage: node tools/vault.mjs <extract|query|list> ...');
+  console.log('Usage: node tools/vault.mjs <extract|query|index|list> ...');
   console.log('  extract <source-file> [--title=..] [--type=Playbook] [--slug=..]');
-  console.log('  query <word...> [--limit=10]');
+  console.log('  query <word...> [--limit=10] [--type=..] [--status=..]  (uses the SQLite index when built)');
+  console.log('  index    build the derived SQLite index at vault/.index/okf.db (Node >= 22.5)');
   console.log('  list');
   process.exit(cmd ? 1 : 0);
 }
