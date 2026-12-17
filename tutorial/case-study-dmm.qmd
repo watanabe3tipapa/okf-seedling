@@ -139,7 +139,7 @@ OKF の基本形は YAML frontmatter 付きの Markdown ファイルです。と
 
 | DMM の工夫 | okf-seedling での対応 | 学び |
 |---|---|---|
-| `catalog/`（物理）と `domain/`（業務知識）の分離 | 物理メタデータと業務知識を分け、`references` で繋ぐ考え方 | 「どこに置くか」は組織ではなく、変わり方と参照のされ方で決める |
+| `catalog/`（物理）と `domain/`（業務知識）の分離 | 物理メタデータと業務知識を分け、`references` で繋ぐ考え方 | 「どこに置くか」は組織ではなく、変わり方と参照の仕方で決める |
 | テーブル定義を YAML で厳密管理 | Markdown + frontmatter を基本としつつ、規模によっては構造化スキーマを SSoT にする判断 | OKF は既存スキーマと共存できる。形式は規模と検証手段で選ぶ |
 | `unknown` を明示的に残す | [AI は「検証済み」を信じるか](ai-perspective-2.qmd) で論じた「未知を書く欄」の実践例 | 欠落を推測で埋めない。空欄ではなく、明示的な未知として残す |
 | `generated` と `verified` の分離 | 「検証済み」記事で論じた「生成者と検証者が同じ」という自己検証の問題 | レビュー責務をパスごとに分けることで、検証の主体も自然に分かれる |
@@ -174,8 +174,8 @@ OKF の基本形は YAML frontmatter 付きの Markdown ファイルです。と
 
 ## 関連
 
-- [0. What is OKF](00-what-is-okf.qmd)
-- [2. Concept Types](02-concept-type.qmd)
+- [0. What is OKF](../v02/tutorial/00-what-is-okf.qmd)
+- [2. Concept Types](../v02/tutorial/02-concept-type.qmd)
 - [OKF × RAG Synergy](okf-rag.qmd)
 - [AI は「検証済み」を信じるか](ai-perspective-2.qmd)
 - [Vision: なぜ「育苗箱」なのか](why-seedling.qmd)

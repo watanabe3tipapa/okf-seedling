@@ -52,7 +52,7 @@ flowchart LR
 
 育苗箱は、乱暴に言ってしまえば「ただの箱」です。しかし、その箱に土を入れて種をまき、水をやって光にあてることで、苗木は育ちます。**あなたの知識は、どんな苗を育てたいですか?**
 
-- まだ芽も出ていない段階から始めるなら、[0. What is OKF](00-what-is-okf.qmd)
-- 実際に種をまくなら、[1. Create a Bundle](01-create-bundle.qmd)
+- まだ芽も出ていない段階から始めるなら、[0. What is OKF](../v02/tutorial/00-what-is-okf.qmd)
+- 実際に種をまくなら、[1. Create a Bundle](../v02/tutorial/01-create-bundle.qmd)
 - 育てた知識をエージェントに渡すなら、[OKF × RAG Synergy](okf-rag.qmd)
 - なえだねばこと育苗室の使い分けと規模・構造の考え方は、[コラム:「なえだねばこ」と「育苗室」](column-seedling.qmd)で整理します

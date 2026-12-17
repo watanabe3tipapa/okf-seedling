@@ -1,5 +1,5 @@
 ---
-description: OKF（Open Knowledge Format）v0.2 準拠の知識バンドルを作成する Quarto テンプレートツール
+description: OKF（Open Knowledge Format）v0.2 / v0.3 準拠の知識バンドルを作成する Quarto テンプレートツール
 ---
 
 ::: {.eyecatch}
@@ -26,22 +26,24 @@ LLM やエージェントに知識を読ませたいのに、検索がズレて�
 
 OKF や知識バンドルが初めての方は、この順で読んでください。
 
-1. [0. What is OKF](tutorial/00-what-is-okf.qmd) — OKF・バンドル・用語の基礎（10 分）
-2. [1. Create a Bundle](tutorial/01-create-bundle.qmd) — 実際に作ってみる
-3. [2. Concept Types](tutorial/02-concept-type.qmd) — 6 種の型の書き方
-4. [3. Deploy](tutorial/03-deploy.qmd) — 公開する
+1. [0. What is OKF](v02/tutorial/00-what-is-okf.qmd) — OKF・バンドル・用語の基礎（10 分）
+2. [1. Create a Bundle](v02/tutorial/01-create-bundle.qmd) — 実際に作ってみる
+3. [2. Concept Types](v02/tutorial/02-concept-type.qmd) — 6 種の型の書き方
+4. [3. Deploy](v02/tutorial/03-deploy.qmd) — 公開する
 5. [OKF × RAG Synergy](tutorial/okf-rag.qmd) — なぜエージェントに効くのか
+
+**v0.3 系統で始める方へ:** [橋渡し: OKF v0.2 から v0.3 へ](tutorial/bridge-v02-v03.qmd) から読んでください。v0.2 と v0.3 の差分と移行手順をまとめています。
 
 ```{mermaid}
 flowchart LR
-    Q["concepts/*.qmd<br>書く（1 概念 1 ファイル）"] --> L["quarto render"]
+    Q["v02/concepts/*.qmd<br>書く（1 概念 1 ファイル）"] --> L["quarto render"]
     L --> H["_site/<br>人間用 HTML"]
-    L --> O["okf/<br>機械用 OKF バンドル"]
+    L --> O["v02/okf/<br>機械用 OKF バンドル"]
     O --> V["validate-okf リンター<br>準拠 + 品質警告"]
 ```
 
 <noscript>
-  <p class="text-muted">図の流れ: <code>concepts/*.qmd</code> を書く → <code>quarto render</code> → 人間用 HTML（<code>_site/</code>）と機械用 OKF バンドル（<code>okf/</code>）を同時に生成 → <code>node tools/validate-okf.mjs</code> で準拠チェックと品質警告を実行。</p>
+  <p class="text-muted">図の流れ: <code>v02/concepts/*.qmd</code> を書く → <code>quarto render</code> → 人間用 HTML（<code>_site/</code>）と機械用 OKF バンドル（<code>v02/okf/</code>）を同時に生成 → <code>node tools/validate-okf.mjs</code> で準拠チェックと品質警告を実行。</p>
 </noscript>
 
 ::: {.callout-tip}
@@ -69,7 +71,7 @@ flowchart LR
 ## OKF バンドルとは
 
 エージェントにも人間にも読める形で、ドキュメント群をひとまとめにした知識パッケージです（知識バンドル = OKF バンドル、以下「OKF バンドル」）。
-`okf/` ディレクトリ(index.md / log.md / concepts/*.md)に機械可読な Markdown として自動生成され、
+`v02/okf/` ディレクトリ(index.md / log.md / concepts/*.md)に機械可読な Markdown として自動生成し、
 人間向けの HTML と **同じ source(.qmd)** から同時に生成します。
 
 - **concept 単位で構造化** … API / Playbook / Metric / Attested Computation を 1 ファイル 1 概念で記述
@@ -90,7 +92,7 @@ flowchart LR
 
 OKF では知識のまとまりを「**知識バンドル**」と「**情報バンドル**」の 2 つに区別します（OKF SPEC ではこのまとまりを Knowledge Bundle と呼び、このサイトでは知識バンドルと呼びます）。
 
-- **知識バンドル（Curated Knowledge Bundle）** — 人間やエージェントがキュレートした「知識」の集まり。Concept Documents(.md)＋YAML frontmatter＋Markdown body（Schema / Examples / Citations / Prose）＋`index.md` / `log.md` で構成され、ここが okf-seedling の出力対象です
+- **知識バンドル（Curated Knowledge Bundle）** — 人間やエージェントがキュレートした「知識」の集まり。Concept Documents(.md)＋YAML frontmatter＋Markdown body（Schema / Examples / Citations / Prose）＋`index.md` / `log.md` で構成します。ここが okf-seedling の出力対象です
 - **情報バンドル（Information / Data Bundle）** — キュレート前の「生データ」や外部情報源。Wiki / Confluence、BigQuery などの DB スキーマ、API 仕様書、生データ・ログ、ポリシー・標準規格を含みます
 
 ```{mermaid}
@@ -131,21 +133,25 @@ flowchart LR
 - OKFは、信頼性を「スコア」ではなく **観測可能な事実** として記録します
 - これにより、エージェントは本文を読む前に frontmatter だけで **採用/棄却の判断** ができる
 
+## OKF v0.3 と橋渡し
+
+本リポジトリは v0.2 系統（`v02/`）と v0.3 系統（`v03/`）を峻別して管理し、両者を橋渡し章で結びます。v0.3 では、エージェント編集に追従する信頼階層（現在検証のみで判定）、`superseded_by` によるライフサイクル、`index.md` の自己記述メタデータ、パス解決の統一ルール、`x-` 拡張キーの規約が加わります。[橋渡し章を読む](tutorial/bridge-v02-v03.qmd){.btn .btn-outline-primary .btn-sm role="button"} [v0.3 概念の例を見る](v03/concepts/api-overview.qmd){.btn .btn-outline-primary .btn-sm role="button"} [3Dバンドルグラフを開く](assets/archify/bundle-graph-3d.html){.btn .btn-outline-primary .btn-sm role="button" target="_blank" rel="noopener"}
+
 ::: {.grid}
 
 ::: {.g-col-6 .g-col-md-4 .card}
 ## Create
-`quarto use template watanabe3tipapa/okf-seedling` でバンドルの雛形を生成します。`concepts/*.qmd`・チュートリアル・検証スクリプトが一度に手に入り、続く `quarto render` で OKF バンドルまで作れます。[1. Create a Bundle の手順を見る](tutorial/01-create-bundle.qmd)
+`quarto use template watanabe3tipapa/okf-seedling` でバンドルの雛形を生成します。`v02/concepts/*.qmd`・チュートリアル・検証スクリプトが一度に手に入り、続く `quarto render` で OKF バンドルまで作れます。[1. Create a Bundle の手順を見る](v02/tutorial/01-create-bundle.qmd)
 :::
 
 ::: {.g-col-6 .g-col-md-4 .card}
 ## Author
-6 種の concept 型（API Overview / API Endpoint / API Schema / Playbook / Metric / Attested Computation）を type レジストリで拡張可能。1 概念 1 ファイルに `type` と `title` を書けば執筆が始まり、frontmatter がそのまま機械可読なメタデータになります。[2. Concept Types の書き方を見る](tutorial/02-concept-type.qmd)
+6 種の concept 型（API Overview / API Endpoint / API Schema / Playbook / Metric / Attested Computation）を type レジストリで拡張可能。1 概念 1 ファイルに `type` と `title` を書けば執筆が始まり、frontmatter がそのまま機械可読なメタデータになります。[2. Concept Types の書き方を見る](v02/tutorial/02-concept-type.qmd)
 :::
 
 ::: {.g-col-6 .g-col-md-4 .card}
 ## Deploy
-GitHub Pages と Cloudflare Pages に並行デプロイ。`quarto render` の出力を公開するだけで、人間用 HTML と `okf/` バンドルの両方を配信します。HTMLにもfrontmatterを出力し、Playwrightによる知識蓄積にも対応します。[3. Deploy の手順を見る](tutorial/03-deploy.qmd)
+GitHub Pages と Cloudflare Pages に並行デプロイ。`quarto render` の出力を公開するだけで、人間用 HTML と `v02/okf/` バンドルの両方を配信します。HTMLにもfrontmatterを出力し、Playwrightによる知識蓄積にも対応します。[3. Deploy の手順を見る](v02/tutorial/03-deploy.qmd)
 :::
 
 :::
@@ -188,12 +194,12 @@ REA の Evidence 思想と知識バンドルを対比し、`verified` の限界�
 
 カセットテープを再生位置の先頭に戻す「頭出し」のように、**知識のいちばん頭をチラ見する**体験です。「たしかこんな概念があったはず…」といううろ覚えの記憶に、title・description・鮮度チップ・本文の一行がフックして、「ああ、そうだった」から一歩進んだ **新しい気づき** を取りに出します。
 
-OKF バンドルは「1 概念 1 ファイル + frontmatter」なので、概念そのものが頭出しの単位になります。下のカードはこのサイト自身のバンドル(`okf/concepts/*.md`)から `quarto render` 時に自動生成しています。クリックで本文の頭が展開され、詳細ページへ飛べます。
+OKF バンドルは「1 概念 1 ファイル + frontmatter」なので、概念そのものが頭出しの単位になります。下のカードはこのサイト自身のバンドル(`v02/okf/concepts/*.md`)から `quarto render` 時に自動生成しています。クリックすると本文の頭を展開し、詳細ページへ飛べます。
 
 ::: {.callout-note}
 ## 任意の LP にも貼れます
 
-このセクションはテンプレート同梱の `tools/gen-peek.mjs` が生成しており、`quarto use template` 派生のバンドルなら同じ手順で自分の LP に設置できます。[『1. Create a Bundle』の Peek 節](tutorial/01-create-bundle.qmd#peek-lp) を参照してください。
+このセクションはテンプレート同梱の `tools/gen-peek.mjs` が生成しており、`quarto use template` 派生のバンドルなら同じ手順で自分の LP に設置できます。[『1. Create a Bundle』の Peek 節](v02/tutorial/01-create-bundle.qmd#peek-lp) を参照してください。
 :::
 
 <div class="peek-controls">
@@ -211,12 +217,12 @@ OKF バンドルは「1 概念 1 ファイル + frontmatter」なので、概念
   <div class="callout-body-container callout-body">
   <p>バンドルの中身は以下から直接ご覧ください。</p>
   <ul>
-    <li><a href="concepts/api-overview.html">API Overview — API 全体の概要（認証・バージョン・エラー）</a></li>
-    <li><a href="concepts/api-endpoint.html">API Endpoint — 1 エンドポイントの仕様</a></li>
-    <li><a href="concepts/api-schema.html">API Schema — 入出力の型・JSON スキーマ</a></li>
-    <li><a href="concepts/playbook.html">Playbook — 手順書・対処手順</a></li>
-    <li><a href="concepts/metric.html">Metric — 指標の定義</a></li>
-    <li><a href="concepts/attested-computation.html">Attested Computation — 検証可能な計算定義</a></li>
+    <li><a href="v02/concepts/api-overview.html">API Overview — API 全体の概要（認証・バージョン・エラー）</a></li>
+    <li><a href="v02/concepts/api-endpoint.html">API Endpoint — 1 エンドポイントの仕様</a></li>
+    <li><a href="v02/concepts/api-schema.html">API Schema — 入出力の型・JSON スキーマ</a></li>
+    <li><a href="v02/concepts/playbook.html">Playbook — 手順書・対処手順</a></li>
+    <li><a href="v02/concepts/metric.html">Metric — 指標の定義</a></li>
+    <li><a href="v02/concepts/attested-computation.html">Attested Computation — 検証可能な計算定義</a></li>
   </ul>
   </div>
   </div>
@@ -241,7 +247,7 @@ OKF バンドルは「1 概念 1 ファイル + frontmatter」なので、概念
   if (!items.length) {
     var p = document.createElement("p");
     p.className = "text-muted";
-    p.textContent = "バンドルに概念がありません（concepts/*.qmd を書いて quarto render）。";
+    p.textContent = "バンドルに概念がありません（v02/concepts/*.qmd を書いて quarto render）。";
     grid.appendChild(p);
     if (btn) btn.style.display = "none";
     return;
@@ -348,12 +354,12 @@ OKF バンドルは「1 概念 1 ファイル + frontmatter」なので、概念
 
 | Type | 説明 | 選び方の目安 |
 |------|------|------|
-| [API Overview](concepts/api-overview.qmd) | API 全体の概要（認証・バージョン・エラー） | API の設計方針や全体像を 1 枚で説明したい。例: 認証方式・バージョン戦略・共通エラーをまとめ、各エンドポイントの起点にしたい |
-| [API Endpoint](concepts/api-endpoint.qmd) | 1 エンドポイントの仕様 | 個別のエンドポイントを 1 本ずつ定義したい。例: `GET /users` のリクエスト/レスポンス/エラーを 1 ファイルで書く |
-| [API Schema](concepts/api-schema.qmd) | 入出力の型・JSON スキーマ | データの形を機械に正確に伝えたい。例: `users` オブジェクトの JSON スキーマとカラム型を単一の真実として持つ |
-| [Playbook](concepts/playbook.qmd) | 手順書・対処手順 | 手順や判断を構造化したい。例: データ鮮度アラートを受け取ったときの triage 手順 |
-| [Metric](concepts/metric.qmd) | 指標の定義 | 指標の定義・単元・鮮度を機械に解釈させたい。例: 売上総利益率（gross margin）の定義と更新周期 |
-| [Attested Computation](concepts/attested-computation.qmd) | 検証可能な計算定義 | 計算値の計算方法が正規か検証したい。例: 売上の集計 SQL を executor / attester 付きで記録し、再実行して照合する |
+| [API Overview](v02/concepts/api-overview.qmd) / [v0.3版](v03/concepts/api-overview.qmd) | API 全体の概要（認証・バージョン・エラー） | API の設計方針や全体像を 1 枚で説明したい。例: 認証方式・バージョン戦略・共通エラーをまとめ、各エンドポイントの起点にしたい |
+| [API Endpoint](v02/concepts/api-endpoint.qmd) / [v0.3版](v03/concepts/api-endpoint.qmd) | 1 エンドポイントの仕様 | 個別のエンドポイントを 1 本ずつ定義したい。例: `GET /users` のリクエスト/レスポンス/エラーを 1 ファイルで書く |
+| [API Schema](v02/concepts/api-schema.qmd) / [v0.3版](v03/concepts/api-schema.qmd) | 入出力の型・JSON スキーマ | データの形を機械に正確に伝えたい。例: `users` オブジェクトの JSON スキーマとカラム型を単一の真実として持つ |
+| [Playbook](v02/concepts/playbook.qmd) / [v0.3版](v03/concepts/playbook.qmd) | 手順書・対処手順 | 手順や判断を構造化したい。例: データ鮮度アラートを受け取ったときの triage 手順 |
+| [Metric](v02/concepts/metric.qmd) / [v0.3版](v03/concepts/metric.qmd) | 指標の定義 | 指標の定義・単元・鮮度を機械に解釈させたい。例: 売上総利益率（gross margin）の定義と更新周期 |
+| [Attested Computation](v02/concepts/attested-computation.qmd) / [v0.3版](v03/concepts/attested-computation.qmd) | 検証可能な計算定義 | 計算値の計算方法が正規か検証したい。例: 売上の集計 SQL を executor / attester 付きで記録し、再実行して照合する |
 
 ## Quick Start
 

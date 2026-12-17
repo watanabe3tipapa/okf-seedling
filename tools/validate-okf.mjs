@@ -26,7 +26,8 @@
 // Errors exit 1 (CI ゲート)。Warnings は成功扱いのまま報告します(品質シグナル)。
 //
 // Upgrading to a new OKF version:
-//   1. add the version to tools/okf-version.json (`supported` and bump `current`)
+//   1. add the version to tools/okf-version.json (`supported`, a `systems` entry,
+//      and bump `current` only when the default bundle should move)
 //   2. add a ruleset under RULES for that version (defaults apply otherwise)
 
 import { readdir, readFile, mkdir } from "node:fs/promises";
@@ -34,7 +35,7 @@ import { execSync } from "node:child_process";
 import { resolve, join, relative, basename, dirname, extname, sep } from "node:path";
 
 const ROOT = resolve(import.meta.dirname, "..");
-const BUNDLE_ROOT = resolve(ROOT, process.argv.slice(2).find((a) => !a.startsWith("-")) ?? "okf");
+const BUNDLE_ROOT = resolve(ROOT, process.argv.slice(2).find((a) => !a.startsWith("-")) ?? "v02/okf");
 const CFG_PATH = join(ROOT, "tools", "okf-version.json");
 const TYPES_PATH = join(ROOT, "tools", "okf-types.json");
 const SHOW_VERSIONS = process.argv.includes("--versions");
@@ -57,6 +58,13 @@ const RULES = {
     requireType: true,
     checkHeadings: true,
     note: "v0.2: レジストリ駆動で frontmatter(必須 + type固有)・provenance・内部リンクを検証",
+  },
+  "0.3": {
+    reserved: ["index.md", "log.md"],
+    requireType: false,
+    checkHeadings: true,
+    trustTier: true,
+    note: "v0.3: 適合ルール(§11)準拠。type無しファイルは概念としてスキップ、信頼階層は現在検証のみで判定、パス解決はルート絶対/相対の統一ルール",
   },
 };
 
@@ -140,7 +148,34 @@ function collectLinks(src) {
 }
 
 function isExternal(target) {
-  return /^(https?:)?\/\//.test(target) || /^(mailto:|tel:|#|\/)/.test(target);
+  return /^(https?:)?\/\//.test(target) || /^(mailto:|tel:|#)/.test(target);
+}
+
+function parseTime(s) {
+  if (!s) return NaN;
+  return new Date(String(s).trim().replace(/^["']|["']$/g, "")).getTime();
+}
+
+// v0.3 信頼判定用の最小パーサ: generated と verified イベント({by, at})を拾う。
+// verified は単一マッピング形も配列形も受理する(SPEC §5.2)。
+function trustInfo(yaml) {
+  const genBlock = valueBlock(yaml, "generated");
+  const verBlock = valueBlock(yaml, "verified");
+  const pick = (block, key) => {
+    const m = new RegExp(`${key}:\\s*["']?([^"'\\n,}]+)`).exec(block);
+    return m ? m[1].trim() : "";
+  };
+  const events = [];
+  const re = /by:\s*["']?([^"'\n,}]+)["']?\s*,\s*at:\s*["']?([^"'\n,}]+)/g;
+  let m;
+  while ((m = re.exec(verBlock)) !== null) {
+    events.push({ by: m[1].trim(), at: parseTime(m[2]) });
+  }
+  return { genBy: pick(genBlock, "by"), genAt: parseTime(pick(genBlock, "at")), events };
+}
+
+function actorLooksValid(actor) {
+  return actor.includes("/") || actor.includes(":");
 }
 
 // ---------- traversal ----------
@@ -165,7 +200,7 @@ async function readDeclaredVersion(yaml) {
 
 // ---------- main ----------
 
-// notes/ はローカル専用の秘密領域(.gitignore 対象)。誤って追跡されたら即エラーにする。
+// notes/ はローカル専用の秘密領域(.gitignore 対象)。誤って追跡するファイルがあれば即エラーにします。
 function checkNotesUntracked() {
   try {
     const out = execSync("git ls-files -- notes/", { cwd: ROOT, encoding: "utf8" });
@@ -223,6 +258,11 @@ async function main() {
   const reserved = new Set(rules.reserved ?? ["index.md", "log.md"]);
   const requireType = rules.requireType ?? true;
   const checkHeadings = rules.checkHeadings ?? true;
+  const trustTier = rules.trustTier ?? false;
+  // v0.2 フォールバック(§12.1)は宣言版が 0.2 以下または無宣言のときに限る
+  const dv0 = declared ? parseVersion(declared) : null;
+  const allowRootFallback =
+    trustTier && (!dv0 || cmpVersion(dv0, { major: 0, minor: 2 }) <= 0);
 
   const errors = [];
   const allFiles = new Set(files.map((f) => f));
@@ -241,7 +281,11 @@ async function main() {
     }
 
     if (!yaml) {
-      errors.push(`${rel}: YAML frontmatter ブロックがありません`);
+      if (trustTier) {
+        warnings.push(`${rel}: frontmatter がありません。概念ではありません(SPEC §3.2)`);
+      } else {
+        errors.push(`${rel}: YAML frontmatter ブロックがありません`);
+      }
       continue;
     }
 
@@ -255,6 +299,12 @@ async function main() {
       if (!TYPE_NAMES.includes(type)) {
         warnings.push(`${rel}: type="${type}" はレジストリ(tools/okf-types.json)に未登録です(基本チェックのみ)`);
       }
+    }
+
+    // -- v0.3: type の無い .md は概念ではないためスキップする(SPEC §3.2) --
+    if (trustTier && !extractType(yaml)) {
+      warnings.push(`${rel}: type がないため概念としてスキップします(SPEC §3.2)`);
+      continue;
     }
 
     // -- required frontmatter (shared + per-type) --
@@ -277,6 +327,34 @@ async function main() {
       }
     }
 
+    // -- v0.3: 信頼階層(SPEC §5.3)とライフサイクル(§5.4)の警告 --
+    if (trustTier) {
+      const { genBy, genAt, events } = trustInfo(yaml);
+      if (genBy && !actorLooksValid(genBy)) {
+        warnings.push(
+          `${rel}: generated.by="${genBy}" は <producer>/<version> または <scheme>:<id> 形式を推奨します(SPEC §7)`,
+        );
+      }
+      for (const ev of events) {
+        if (ev.by && !actorLooksValid(ev.by)) {
+          warnings.push(
+            `${rel}: verified.by="${ev.by}" はアクター識別子形式を推奨します(SPEC §7)`,
+          );
+        }
+      }
+      if (events.length > 0 && !Number.isNaN(genAt)) {
+        const hasCurrent = events.some((ev) => !Number.isNaN(ev.at) && ev.at >= genAt);
+        if (!hasCurrent) {
+          warnings.push(
+            `${rel}: verified は最後の生成より前です(履歴)。現在の信頼階層に含めません(SPEC §5.3)`,
+          );
+        }
+      }
+      if (keys.has("superseded_by") && scalarValue(yaml, "status") !== "deprecated") {
+        warnings.push(`${rel}: superseded_by は status: deprecated と併用します(SPEC §5.4)`);
+      }
+    }
+
     // -- linter: freshness / discoverability / completeness (soft, quality) --
     const staleRaw = scalarValue(yaml, "stale_after");
     if (staleRaw) {
@@ -285,6 +363,10 @@ async function main() {
       today.setHours(0, 0, 0, 0);
       if (!Number.isNaN(stale.getTime()) && stale < today) {
         warnings.push(`${rel}: stale_after(${staleRaw}) は期限切れです。見直し・更新を推奨します`);
+      } else if (Number.isNaN(stale.getTime())) {
+        warnings.push(
+          `${rel}: stale_after(${staleRaw}) は解釈できません。鮮度不明として扱います(SPEC §5.5)`,
+        );
       }
     }
     if (!scalarValue(yaml, "title")) {
@@ -309,7 +391,17 @@ async function main() {
       }
     }
 
-    // -- internal link resolution --
+    // -- internal link resolution (v0.3 は §6 統一ルール: 絶対URL / ルート絶対 / 相対) --
+    const resolveTarget = (target) => {
+      if (target.startsWith("/")) return resolve(BUNDLE_ROOT, "." + target);
+      const fromDir = resolve(dirname(file), target);
+      if (allFiles.has(fromDir)) return fromDir;
+      if (allowRootFallback) {
+        const fromRoot = resolve(BUNDLE_ROOT, target);
+        if (allFiles.has(fromRoot)) return fromRoot;
+      }
+      return fromDir;
+    };
     for (const target of collectLinks(src)) {
       if (isExternal(target)) continue;
       if (target.startsWith("references/")) {
@@ -320,9 +412,16 @@ async function main() {
         errors.push(`${rel}: リンク ${target} は .qmd のままです。stamp-okf で .md に変換してください`);
         continue;
       }
-      const resolved = resolve(dirname(file), target);
-      if (!allFiles.has(resolved)) {
+      if (!allFiles.has(resolveTarget(target))) {
         errors.push(`${rel}: 内部リンク ${target} がバンドル内に解決できません`);
+      }
+    }
+
+    // -- v0.3: superseded_by もパスフィールドとして解決する(§6.2) --
+    if (trustTier) {
+      const sup = scalarValue(yaml, "superseded_by");
+      if (sup && !isExternal(sup) && !allFiles.has(resolveTarget(sup))) {
+        errors.push(`${rel}: superseded_by ${sup} がバンドル内に解決できません`);
       }
     }
   }

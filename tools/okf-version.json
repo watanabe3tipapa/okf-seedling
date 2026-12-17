@@ -1,4 +1,19 @@
 {
   "current": "0.2",
-  "supported": ["0.2"]
+  "supported": ["0.2", "0.3"],
+  "systems": {
+    "v02": {
+      "version": "0.2",
+      "concepts": "v02/concepts",
+      "bundle": "v02/okf"
+    },
+    "v03": {
+      "version": "0.3",
+      "concepts": "v03/concepts",
+      "bundle": "v03/okf",
+      "title": "OKF-seedling v0.3 sample bundle",
+      "description": "OKF v0.3 で記述したサンプル知識バンドル。信頼階層・ライフサイクル・拡張キーの実例を含みます。",
+      "license": "MIT"
+    }
+  }
 }

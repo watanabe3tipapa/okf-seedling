@@ -1,5 +1,5 @@
 // learn.mjs
-// Playwright 学習パイプライン: _site/concepts/*.html を concept 単位で読み取り、
+// Playwright 学習パイプライン: _site/v02/concepts/*.html を concept 単位で読み取り、
 // pipeline/knowledge/ に「知識」として蓄積する(同一 content hash はスキップ = 差分更新)。
 
 import { chromium } from "playwright";
@@ -9,7 +9,7 @@ import { resolve, join, basename } from "node:path";
 import { extractFromPage } from "./extract.mjs";
 
 const ROOT = resolve(import.meta.dirname, "..", "..");
-const SITE_CONCEPTS = join(ROOT, "_site", "concepts");
+const SITE_CONCEPTS = join(ROOT, "_site", "v02", "concepts");
 const KNOWLEDGE_DIR = join(ROOT, "pipeline", "knowledge");
 const CONCEPTS_DIR = join(KNOWLEDGE_DIR, "concepts");
 
@@ -32,7 +32,7 @@ async function main() {
     await stat(SITE_CONCEPTS);
     htmlFiles = (await readdir(SITE_CONCEPTS)).filter((f) => f.endsWith(".html"));
   } catch {
-    console.error("learn: _site/concepts が見つかりません。先に quarto render を実行してください。");
+    console.error("learn: _site/v02/concepts が見つかりません。先に quarto render を実行してください。");
     process.exit(1);
   }
 
@@ -55,7 +55,7 @@ async function main() {
     const entry = {
       id,
       type: data.meta.type,
-      url: `concepts/${file}`,
+      url: `v02/concepts/${file}`,
       title: data.meta.title ?? id,
       meta: data.meta,
       sections: data.sections,

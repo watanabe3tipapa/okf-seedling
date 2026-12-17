@@ -12,7 +12,7 @@ description: OKF(Open Knowledge Format)と RAG は競合ではなく、バンド
 - **RAG** … 必要な断片を検索して LLM に読ませ、回答を生成する **仕組み(アーキテクチャ/実行フロー)**
 - **OKF** … 知識をどういう形で持ち・公開・相互運用するかを定義する **規格(データ表現)**
 
-本ページではこの関係を、このリポジトリが実際に生成する `okf/` バンドルを例に分解し、**OKF が RAG の精度を左右する入力(=RAG-ready な知識基盤)になる**ことを示します。
+本ページではこの関係を、このリポジトリが実際に生成する `v02/okf/` バンドルを例に分解し、**OKF が RAG の精度を左右する入力(=RAG-ready な知識基盤)になる**ことを示します。
 
 ## まず RAG の強みと弱み
 
@@ -42,9 +42,9 @@ RAG の精度を分解すると、こう整理できます。
 
 ## OKF が提供するもの
 
-OKF はその「断片の質」を規格で保証します。このリポジトリでは、`concepts/*.qmd` が **1 概念 = 1 ファイル**の情報源(ソース・オブ・トゥルース)で、そこから `okf/` バンドル(`index.md` / `log.md` / `concepts/*.md`)を生成します。
+OKF はその「断片の質」を規格で保証します。このリポジトリでは、`v02/concepts/*.qmd` が **1 概念 = 1 ファイル**の情報源(ソース・オブ・トゥルース)で、そこから `v02/okf/` バンドル(`index.md` / `log.md` / `concepts/*.md`)を生成します。
 
-1 ファイルの frontmatter は機械にとっての「辞書」です。実例([Get User](../concepts/api-endpoint.qmd)):
+1 ファイルの frontmatter は機械にとっての「辞書」です。実例([Get User](../v02/concepts/api-endpoint.qmd)):
 
 ```yaml
 ---
@@ -75,7 +75,7 @@ OKF と RAG は、**データ層と推論層**という別レイヤーにいま�
 
 | レイヤー | 役割 | ツール |
 |---|---|---|
-| データ層 | 知識の持ち方・交換・更新 | OKF(`okf/` バンドル) |
+| データ層 | 知識の持ち方・交換・更新 | OKF(`v02/okf/` バンドル) |
 | 推論層 | 質問への根拠つき回答 | RAG(検索 → コンテキスト → 生成) |
 
 シナジーは「**RAG が OKF データを検索・取得してコンテキスト化する**」接点で発生します。OKF が強いほど RAG は設計しやすくなり、RAG が強く使われれば OKF の知識が活きます。**OKF=データ側の基盤、RAG=利用側の推論基盤**です。
@@ -86,13 +86,13 @@ OKF と RAG は、**データ層と推論層**という別レイヤーにいま�
 
 OKF の各レコードを「検索用テキスト(+埋め込み)」として扱う使い方です。断片化(chunk)ルールは OKF の粒度と整合させます。
 
-例: [Playbook](../concepts/playbook.qmd)(インシデント対応)は `Trigger` / `Steps` という**見出し規約**で本文を構造化します。ここから `Steps` 節だけを断片にすれば、チャンク戦略が自明になります。
+例: [Playbook](../v02/concepts/playbook.qmd)(インシデント対応)は `Trigger` / `Steps` という**見出し規約**で本文を構造化します。ここから `Steps` 節だけを断片にすれば、チャンク戦略が自明になります。
 
 ### モード B: 構造 RAG(プロパティと関係で引く)
 
 OKF レコードのプロパティやリンク(参照/包含)を「絞り込み + 辿り」に使う使い方です。LLM には、辿って得た根拠セットを渡します。
 
-例: [Metric](../concepts/metric.qmd)(Revenue)は、[Attested Computation](../concepts/attested-computation.qmd) への参照を持つ `type: Metric` レコードです。ここから「定義 → 計算式 → 実行器/検証器」と参照を辿れます。
+例: [Metric](../v02/concepts/metric.qmd)(Revenue)は、[Attested Computation](../v02/concepts/attested-computation.qmd) への参照を持つ `type: Metric` レコードです。ここから「定義 → 計算式 → 実行器/検証器」と参照を辿れます。
 
 ## シナジー実演: 質問「この資格、合格するには?」が辿る経路
 
@@ -120,7 +120,7 @@ flowchart TB
 
 - **検証可能性**: Attested Computation の `executor` / `attester` が、回答の根拠が「実行・検証可能」であることを示す。RAG 単体では作りにくい属性
 - **機械可読なメタデータ**: フィルタが `concept-meta` ブロックとして HTML にも出力するため、DOM から安定セレクタで抽出できます(このリポジトリの Playwright 知識パイプラインがその前提を利用します)
-- **差分追跡**: `okf/` は sha 差分を機械が検知できる。知識更新のトレーサビリティが RAG の再インデックス運用と整合する
+- **差分追跡**: `v02/okf/` は sha 差分を機械が検知できる。知識更新のトレーサビリティが RAG の再インデックス運用と整合する
 
 ## RAG 単独で起きがちな問題と、OKF での解消
 
@@ -162,4 +162,4 @@ node tools/validate-okf.mjs
 
 > テンプレートをフォークした場合は、`watanabe3tipapa` を自分の GitHub 組織名に置き換えます。
 
-生成した `okf/` バンドルは、そのまま RAG のインデックス・フィルタ設計に使い始められます。仕組みの詳細は[クイックスタート](01-create-bundle.qmd)、型の設計は[Concept Types](02-concept-type.qmd)を参照してください。
+生成した `v02/okf/` バンドルは、そのまま RAG のインデックス・フィルタ設計に使い始められます。仕組みの詳細は[クイックスタート](../v02/tutorial/01-create-bundle.qmd)、型の設計は[Concept Types](../v02/tutorial/02-concept-type.qmd)を参照してください。

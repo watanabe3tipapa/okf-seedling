@@ -13,7 +13,7 @@ Quarto Editor PE を使い、ブラウザから OKF 概念ファイルを直接�
 
 1. GitHub OAuth で認証
 2. 自分の `okf-seedling` 派生リポジトリを選択
-3. `concepts/*.qmd` を編集・コミット
+3. `v02/concepts/*.qmd` を編集・コミット
 4. GitHub Actions が自動レンダリング・デプロイ
 
 ### 概念雛形
@@ -22,12 +22,12 @@ Quarto Editor PE を使い、ブラウザから OKF 概念ファイルを直接�
 
 | 型 | ファイル |
 |---|---|
-| API Overview | `concepts/api-overview.qmd` |
-| API Endpoint | `concepts/api-endpoint.qmd` |
-| API Schema | `concepts/api-schema.qmd` |
-| Playbook | `concepts/playbook.qmd` |
-| Metric | `concepts/metric.qmd` |
-| Attested Computation | `concepts/attested-computation.qmd` |
+| API Overview | `v02/concepts/api-overview.qmd` |
+| API Endpoint | `v02/concepts/api-endpoint.qmd` |
+| API Schema | `v02/concepts/api-schema.qmd` |
+| Playbook | `v02/concepts/playbook.qmd` |
+| Metric | `v02/concepts/metric.qmd` |
+| Attested Computation | `v02/concepts/attested-computation.qmd` |
 
 ::: {.callout-note}
 ## 注意

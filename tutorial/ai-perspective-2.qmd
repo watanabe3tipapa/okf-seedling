@@ -54,7 +54,7 @@ REA は、バイナリ、アプリケーション、実行時挙動をエージ�
 - `AGENTS.md` は「observations, derivations, inferences, unknowns を区別せよ」「Evidence の provenance と session semantics を保て」と明記する。
 - Evidence は「artifact identity, source locations, observations, inferences and unresolved findings」を保持する。
 - `docs/tool-design.md` は **"Missing coverage is unknown, not absence."**（調べていないことは「無い」ではない）と述べる。
-- キャッシュ（snapshot）は「target bytes, operation, parameters, provider, settings」が一致するときだけ再利用され、**現在の状態として報告する前に鮮度を検証する**。
+- REA はキャッシュ（snapshot）を「target bytes, operation, parameters, provider, settings」が一致するときだけ再利用し、**現在の状態として報告する前に鮮度を検証する**。
 - レポートでは、実際に実行したチェックだけを報告し、ソースから導いた結論・提案中のチェック・未検証の範囲を区別する。**実行していない再現を主張してはいけない。**
 - 答えられない場合は `NOT_ENOUGH_INFO` を使い、不足を説明する。
 - 「計画だけでは実行時の挙動を確立しない」とも明記する。
@@ -165,4 +165,4 @@ REA との付き合いを本気で設計するなら、`Investigation` あるい
 - [DeepSeek V4.1 Flash はこう考える（#1）](ai-perspective.qmd)
 - [Vision: なぜ「育苗箱」なのか](why-seedling.qmd)
 - [OKF × RAG Synergy](okf-rag.qmd)
-- [1. Create a Bundle](01-create-bundle.qmd)
+- [1. Create a Bundle](../v02/tutorial/01-create-bundle.qmd)

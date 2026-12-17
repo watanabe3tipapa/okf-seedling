@@ -5,8 +5,9 @@
 okf-seedling は、あなたのドキュメントを OKF (Open Knowledge Format) 準拠の知識バンドルとして育て、エージェントにも人間にも読める形で公開する Quarto テンプレートツールです。
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![Version](https://img.shields.io/badge/version-v0.4.4-blue.svg)](https://github.com/watanabe3tipapa/okf-seedling/releases)
+[![Version](https://img.shields.io/badge/version-v0.5.0-blue.svg)](https://github.com/watanabe3tipapa/okf-seedling/releases)
 [![OKF](https://img.shields.io/badge/OKF-v0.2-8b5cf6.svg)](https://github.com/GoogleCloudPlatform/knowledge-catalog/blob/main/okf/SPEC.md)
+[![OKF v0.3](https://img.shields.io/badge/OKF-v0.3-2a9d8f.svg)](https://github.com/open-knowledge-format/open-knowledge-format/blob/main/SPEC.md)
 [![GitHub Pages](https://img.shields.io/badge/GitHub%20Pages-live-blue.svg)](https://watanabe3tipapa.github.io/okf-seedling/)
 [![Cloudflare Pages](https://img.shields.io/badge/Cloudflare%20Pages-live-orange.svg)](https://okf-seedling.pages.dev/)
 [![GitHub](https://img.shields.io/github/issues/watanabe3tipapa/okf-seedling.svg)](https://github.com/watanabe3tipapa/okf-seedling/issues)
@@ -17,7 +18,7 @@ okf-seedling は、あなたのドキュメントを OKF (Open Knowledge Format)
 
 ## 概要
 
-okf-seedling は Quarto のテンプレートとして動作し、1 つのソース (`.qmd`) から 1) 人間向けの HTML、2) 機械向けの OKF バンドル (okf/) の二系統の出力を生成します。ドキュメントを単なる公開物ではなく「育てる」過程に置き、準拠チェックや品質警告を通して鮮度と完結性を保つことを目的としています。
+okf-seedling は Quarto のテンプレートとして動作し、1 つのソース (`.qmd`) から 1) 人間向けの HTML、2) 機械向けの OKF バンドル（v0.2 系統は `v02/okf/`、v0.3 系統は `v03/okf/`）の二系統の出力を生成します。ドキュメントを単なる公開物ではなく「育てる」過程に置き、準拠チェックや品質警告を通して鮮度と完結性を保つことを目的としています。
 
 ## コンセプト (なぜ「育苗箱」か)
 
@@ -26,7 +27,7 @@ okf-seedling は Quarto のテンプレートとして動作し、1 つのソー
 okf-seedling の主な対応:
 
 - `quarto use template` でバンドル雛形を生成
-- `okf/` に OKF 形式の機械用バンドルを出力
+- `v02/okf/` と `v03/okf/` に OKF 形式の機械用バンドルを出力（版と生成先は `tools/okf-version.json` で切替）
 - リンター(`validate-okf`)で準拠性と品質を検査
 - 1 ソースから人間用 HTML と機械用バンドルを生成
 - GitHub Pages / Cloudflare Pages での公開を想定した構成
@@ -137,6 +138,10 @@ node tools/editor-link.mjs YOURNAME/my-knowledge-bundle
 7. OKF × RAG Synergy — 実バンドル例つきの解説
 8. Vision — 「育苗箱」に込めた思い
 
+橋渡し（v0.2 → v0.3）:
+
+- [橋渡し: OKF v0.2 から v0.3 へ](https://watanabe3tipapa.github.io/okf-seedling/tutorial/bridge-v02-v03.html) — 差分表、変換手順、移行チェックリスト
+
 AI 視点コラム（読み物）:
 
 - [DeepSeek V4.1 Flash はこう考える（#1）](https://watanabe3tipapa.github.io/okf-seedling/tutorial/ai-perspective.html) — OKF と知識バンドルの価値、規格の役割
@@ -152,11 +157,11 @@ AI 視点コラム（読み物）:
 
 - _quarto.yml
 - index.qmd
-- concepts/ — 概念ごとの `.qmd` や生成物
-- okf/ — 機械用 OKF バンドル出力
-- tools/ — 検証ツール等 (`tools/validate-okf.mjs` 等)
+- v02/ — OKF v0.2 系統（`concepts/`、`okf/`、`tutorial/` 00–03）
+- v03/ — OKF v0.3 系統（`concepts/`、`okf/`）
+- tools/ — 検証ツール等 (`tools/validate-okf.mjs` 等、両系統対応)
 - pipeline/ — 学習パイプライン関連
-- tutorial/ — チュートリアル用コンテンツ
+- tutorial/ — 共通チュートリアル用コンテンツ（04・05・橋渡し・実践事例・コラム等）
 - DEV-MEMO.md, LICENSE, README_en.md
 
 ---

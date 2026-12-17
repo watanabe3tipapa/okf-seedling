@@ -1,0 +1,88 @@
+---
+title: "橋渡し: OKF v0.2 から v0.3 へ"
+description: "v0.2 系統と v0.3 系統の峻別管理と移行の橋渡し。差分表、変換手順、移行チェックリストをまとめる"
+---
+
+# 橋渡し: OKF v0.2 から v0.3 へ
+
+*本リポジトリは OKF v0.2 系統と v0.3 系統を峻別して管理します。`v02/` が v0.2 系統、`v03/` が v0.3 系統を置き、ツール・チュートリアル共通章・LP は「それ以外（共通）」として両系統を支えます。この章は両者の差分と移行手順を扱います。*
+
+::: {.callout-note}
+## この章の位置づけ
+
+- 差分の根拠は公式仕様 [Open Knowledge Format](https://github.com/open-knowledge-format/open-knowledge-format)（SPEC §5・§6・§7・§8.1・§13）と、本リポジトリの実装対応です。
+- Knowledge Compiler（KC）の解説資料は作業上の参照として使い、KC 固有の要素は仕様外の拡張として区別します（後節）。
+:::
+
+## 系統の対応表
+
+| 項目 | v0.2 系統（`v02/`） | v0.3 系統（`v03/`） | SPEC |
+|---|---|---|---|
+| バンドル宣言 | ルート `index.md` の `okf_version: "0.2"` | `okf_version: "0.3"` に加え、`title` / `description` / `license` を併記します | §8.1 |
+| 信頼（検証） | `verified` を必須フィールドとして検証します。階層の自動計算は行いません | `verified` は検証イベントの配列です。現在検証（`verified[].at >= generated.at`）からのみ信頼階層（unverified / machine-confirmed / human-reviewed）を計算します | §5.2・§5.3 |
+| アクター | `human:` 形式を慣行とします | `<producer>/<version>` または `<scheme>:<id>`（`human:` / `team:` / `process:`）形式を検証します。human-reviewed 階層は `human:` のみが与えます | §7 |
+| ライフサイクル | `status` で成熟度を示します | `status: deprecated` と `superseded_by` で後継概念へ誘導します | §5.4 |
+| 鮮度 | `stale_after` の期限切れを警告します | 同内容に加え、解釈できない値は鮮度不明として扱います | §5.5 |
+| パス解決 | 相対パスを中心に解決します | 絶対URL／ルート絶対（`/` 始まり）／ファイル相対の統一ルールを検証します | §6 |
+| 拡張キー | 未知キーを概ね許容します | `x-<producer>-<name>` 形式を推奨し、未知キーの保持を検証方針に含めます | §4.1 |
+| `type` の無いファイル | テンプレート規約として `type` を必須にします | 概念ではないためスキップします（README 等の共存を許します） | §3.2 |
+
+型のレジストリ（`tools/okf-types.json` の6型）と必須見出しの規約は、両系統で同一に維持します。型名を変えず、検証の厳しさだけを版ごとに切り替えます。
+
+## 破壊的変更とフォールバック（SPEC §13.1）
+
+| 破壊的変更 | v0.2 バンドルへの影響 | フォールバック |
+|---|---|---|
+| パスフィールドの解決がファイルのディレクトリ基準になります（§6.2） | ルート基準で書いた裸パスが解決しなくなります | 宣言版が 0.2 以下または無宣言の場合、消費者はルート解決を試せます。本リポジトリのバリデータも同条件でフォールバックします |
+| 現在検証だけが信頼階層を与えます（§5.3） | 一部の概念が human-reviewed から低い階層へ下がります | 不要です。階層が下がる方向は安全側です。エージェント編集後に人間が再レビューするまで階層が下がる挙動を、本リポジトリのサンプルでも警告として示します |
+
+## 変換手順チェックリスト
+
+v0.2 系統のバンドルを v0.3 系統へ移すときは、次の順序で進めます。
+
+- [ ] `tools/okf-version.json` の `systems.v03`（概念の場所と生成先）を確認し、`node tools/stamp-okf.mjs --system v03` で生成先を検証します
+- [ ] `verified` を検証イベントの配列形式に書き換えます（単一マッピング形も SPEC 上は1件として受理しますが、配列形で履歴と現在検証を区別します）
+- [ ] アクターを整形します（人：`human:<id>`、チーム：`team:<id>`、自動プロセス：`process:<id>`、ツール：`<producer>/<version>`）
+- [ ] `stale_after` を date-time 形式（例：`"2026-12-31T00:00:00Z"`）へ寄せます（date-only 形式も受理し、UTC の日付開始として扱います）
+- [ ] ルート `index.md` の frontmatter に `title` / `description` / `license` を追加します（`--system v03` の生成が併記し、再生成時にも保持します）
+- [ ] パスフィールドの書式を点検します（`executor.resource` や `attester.resource` の実例は `/references/...` のルート絶対形式で置きます）
+- [ ] 独自拡張キーを `x-<producer>-<name>` 形式に命名します
+- [ ] 両系統のバリデータを実行し、信頼階層の警告（`verified` が生成より前）と参照切れを確認します
+
+```bash
+node tools/stamp-okf.mjs --system v02
+node tools/stamp-okf.mjs --system v03
+node tools/validate-okf.mjs v02/okf
+node tools/validate-okf.mjs v03/okf
+```
+
+## v0.3 サンプルで見る実例
+
+`v03/concepts/` のサンプルは、差分の実物を示します。
+
+- **ライフサイクル** — [Get User (Legacy)](../v03/concepts/legacy-get-user.qmd) は `status: deprecated` と `superseded_by: /concepts/api-endpoint.md` で後継概念へ誘導します
+- **拡張キー** — [API Overview](../v03/concepts/api-overview.qmd) は `x-okf-seedling-owner` を持ち、`sources` の項目に `author` と `last_modified` の信頼シグナルを併記します
+- **Attested Computation** — [Revenue for fiscal year](../v03/concepts/attested-computation.qmd) は `executor.resource` と `attester.resource` をルート絶対形式で示し、`usage_window` を併記します
+- **全概念共通** — `verified` の配列形式と `"2026-12-31T00:00:00Z"` 形式の `stale_after` を使います
+
+## 3D で見るバンドルグラフ
+
+両系統の概念と関係は、3D グラフでも確認できます。ノードは概念、実線は本文リンク、赤線は `superseded_by`、破線は版間の同概念対応を表します。ドラッグで回転し、ノードをクリックすると概要と概念ページへのリンクを表示します。
+
+[3Dバンドルグラフを開く](../assets/archify/bundle-graph-3d.html){.btn .btn-outline-primary .btn-sm role="button" target="_blank" rel="noopener"}
+
+データは `tools/gen-bundle-graph3d.mjs` が両系統の概念ソースから生成します。概念を編集したら同コマンドで再生成してください。
+
+## Knowledge Compiler との関係
+
+Knowledge Compiler（[GoogleCloudPlatform/knowledge-compiler](https://github.com/GoogleCloudPlatform/knowledge-compiler)）は OKF v0.3 の参照実装の一つであり、本章の調査では仕様の読み解きに使いました。KC 固有の要素（4層ボールトの `raw/` 層、`x-kc-*` 認識論エッジ、BM25＋グラフ検索、WebGL ビューア、MCP サーバー）は OKF 仕様の外側にあります。
+
+本リポジトリは仕様準拠を核とし、KC 固有要素は紹介に留めます。拡張キーを実験導入するかどうかは、実際にその拡張を読む消費者が現れてから判断します。
+
+## 関連
+
+- [0. What is OKF](../v02/tutorial/00-what-is-okf.qmd)
+- [1. Create a Bundle](../v02/tutorial/01-create-bundle.qmd)
+- [実践事例: DMM のメタデータ管理と OKF](case-study-dmm.qmd)
+- [AI は「検証済み」を信じるか](ai-perspective-2.qmd)
+- [v0.3 概念の例（API Overview）](../v03/concepts/api-overview.qmd)

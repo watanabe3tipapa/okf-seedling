@@ -1,5 +1,5 @@
 // extract.mjs
-// DOM 抽出ロジック(_site/concepts/*.html を Playwright で読み、概念の知識を構造化して返す)
+// DOM 抽出ロジック(_site/v02/concepts/*.html を Playwright で読み、概念の知識を構造化して返す)
 //
 // 安定セレクタ戦略:
 //   ルート    : #quarto-document-content (Quarto の本文ラッパ)

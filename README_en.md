@@ -5,8 +5,9 @@
 okf-seedling is a Quarto template tool that grows your documents into **OKF (Open Knowledge Format) compliant knowledge bundles**, readable by both agents and humans.
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![Version](https://img.shields.io/badge/version-v0.4.4-blue.svg)](https://github.com/watanabe3tipapa/okf-seedling/releases)
+[![Version](https://img.shields.io/badge/version-v0.5.0-blue.svg)](https://github.com/watanabe3tipapa/okf-seedling/releases)
 [![OKF](https://img.shields.io/badge/OKF-v0.2-8b5cf6.svg)](https://github.com/GoogleCloudPlatform/knowledge-catalog/blob/main/okf/SPEC.md)
+[![OKF v0.3](https://img.shields.io/badge/OKF-v0.3-2a9d8f.svg)](https://github.com/open-knowledge-format/open-knowledge-format/blob/main/SPEC.md)
 [![GitHub Pages](https://img.shields.io/badge/GitHub%20Pages-live-blue.svg)](https://watanabe3tipapa.github.io/okf-seedling/)
 [![Cloudflare Pages](https://img.shields.io/badge/Cloudflare%20Pages-live-orange.svg)](https://okf-seedling.pages.dev/)
 [![GitHub](https://img.shields.io/github/issues/watanabe3tipapa/okf-seedling.svg)](https://github.com/watanabe3tipapa/okf-seedling/issues)
@@ -24,7 +25,7 @@ This tool is the same. Documents are not "created and abandoned" — **we water 
 | Seedling-box activity | okf-seedling equivalent |
 |---|---|
 | Sow seeds | `quarto use template` generates a bundle skeleton |
-| Nurture in the box | `okf/` bundle + OKF-formatted managed environment |
+| Nurture in the box | `v02/okf/` and `v03/okf/` bundles (OKF v0.2 / v0.3) in a managed environment |
 | Water, thin, inspect | `validate-okf` linter (conformance + freshness/completeness warnings) |
 | Keep growth records | `status` / `generated` / `verified` / `stale_after` |
 | Two cotyledons open | Dual output from one source: human HTML + machine OKF bundle |
@@ -56,6 +57,7 @@ This tool does not only "build" — it checks that things are **properly formed*
 - Deploy in parallel to GitHub Pages and Cloudflare Pages
 - Optional Playwright-based learning pipeline that extracts HTML into structured JSON per concept
 - Online editing: author and commit `.qmd` concepts from the browser (Quarto Editor PE integration)
+- The repository manages OKF v0.2 and v0.3 lines separately under `v02/` and `v03/`, and a bridge chapter guides migration between them
 - Two interactive diagrams included: a system-overview architecture map and a build-workflow diagram, both linked from the LP as self-contained HTML
 - Two "How AI Thinks" essays included: a model's own take on OKF, knowledge bundles, and verification
 
@@ -98,7 +100,7 @@ Checks OKF conformance and warns on quality signals (freshness, missing fields).
 
 ### 4. Publish the nurtured knowledge
 
-See [3. Deploy](https://watanabe3tipapa.github.io/okf-seedling/tutorial/03-deploy.html). For writing concepts, see [1. Create a Bundle](https://watanabe3tipapa.github.io/okf-seedling/tutorial/01-create-bundle.html).
+See [3. Deploy](https://watanabe3tipapa.github.io/okf-seedling/v02/tutorial/03-deploy.html). For writing concepts, see [1. Create a Bundle](https://watanabe3tipapa.github.io/okf-seedling/v02/tutorial/01-create-bundle.html).
 
 ### Online editing (Quarto Editor PE)
 
@@ -135,14 +137,18 @@ cd pipeline && npm install && npm run learn
 
 Beginners: read **in this order** for the full picture.
 
-1. [0. What is OKF](https://watanabe3tipapa.github.io/okf-seedling/tutorial/00-what-is-okf.html) — OKF, bundles, and glossary basics
-2. [1. Create a Bundle](https://watanabe3tipapa.github.io/okf-seedling/tutorial/01-create-bundle.html) — build one hands-on
-3. [2. Concept Types](https://watanabe3tipapa.github.io/okf-seedling/tutorial/02-concept-type.html) — how to write each type
-4. [3. Deploy](https://watanabe3tipapa.github.io/okf-seedling/tutorial/03-deploy.html) — publish it
+1. [0. What is OKF](https://watanabe3tipapa.github.io/okf-seedling/v02/tutorial/00-what-is-okf.html) — OKF, bundles, and glossary basics
+2. [1. Create a Bundle](https://watanabe3tipapa.github.io/okf-seedling/v02/tutorial/01-create-bundle.html) — build one hands-on
+3. [2. Concept Types](https://watanabe3tipapa.github.io/okf-seedling/v02/tutorial/02-concept-type.html) — how to write each type
+4. [3. Deploy](https://watanabe3tipapa.github.io/okf-seedling/v02/tutorial/03-deploy.html) — publish it
 5. [4. Online Editor](https://okf-seedling.pages.dev/tutorial/04-online-editor.html) — grow bundles in the browser
 6. [5. Growing Apple Notes](https://watanabe3tipapa.github.io/okf-seedling/tutorial/05-apple-notes.html) — grow knowledge from your notes
 7. [OKF × RAG Synergy](https://watanabe3tipapa.github.io/okf-seedling/tutorial/okf-rag.html) — why it works for agents
 8. [Vision](https://watanabe3tipapa.github.io/okf-seedling/tutorial/why-seedling.html) — the thought behind "seedling"
+
+Bridge (v0.2 → v0.3):
+
+- [Bridging OKF v0.2 to v0.3](https://watanabe3tipapa.github.io/okf-seedling/tutorial/bridge-v02-v03.html) — difference tables, conversion steps, and a migration checklist
 
 AI perspective column (essays):
 

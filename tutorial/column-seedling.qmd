@@ -142,6 +142,6 @@ AI に候補を出させるときの約束も決めておきます。AI の出�
 
 - [Vision: なぜ「育苗箱」なのか](why-seedling.qmd)
 - [実践事例: DMM のメタデータ管理と OKF](case-study-dmm.qmd)
-- [1. Create a Bundle](01-create-bundle.qmd)
+- [1. Create a Bundle](../v02/tutorial/01-create-bundle.qmd)
 - [AI はこう考える #1](ai-perspective.qmd)
 - [AI は「検証済み」を信じるか #2](ai-perspective-2.qmd)

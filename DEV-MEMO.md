@@ -90,7 +90,7 @@ okf-seedling/                        ← quarto use template 対象 (ルート=Q
 | # | 内容 | 完了条件 |
 |---|------|----------|
 | M1 | リポジトリ初期化・`.quartoignore`・typeレジストリ・`_quarto.yml` | `quarto render` が空サイトを出力 |
-| M2 | 6種concept雛形 + `stamp-okf.mjs` + `validate-okf.mjs` | `okf/`に準拠バンドルが生成されvalidatorがPASS |
+| M2 | 6種concept雛形 + `stamp-okf.mjs` + `validate-okf.mjs` | `okf/`に準拠バンドルを生成し、validatorがPASS |
 | M3 | `_extensions/okf/`(metadata描画) + LP + チュートリアル | 各ページにmetadataブロックが出る |
 | M4 | GH Pages / Cloudflare Pages 2系統デプロイ | 両URLにサイト公開 |
 | M5 | Playwright学習パイプライン(concept単位差分更新) | 知識蓄積のdry-run成功 |
@@ -446,3 +446,73 @@ okf-seedling/                        ← quarto use template 対象 (ルート=Q
   - 実践事例「DMM のメタデータ管理と OKF」+ 図 3 点(概念グラフ/モノレポツリー/配信データフロー)+ 全文の能動態化(M20)
   - コラム「なえだねばこと育苗室」+ 用語チップの視覚仕様(M21)+ 査読完了に伴う文言整理
   - `lang: ja` 設定と OKF バンドル同期の CI ガード追加
+
+## M22: OKF v0.2/v0.3 峻別管理 + 完全分類移設 + 橋渡し章
+
+- 目的: リポジトリを OKF v0.2 系統と v0.3 系統に峻別して管理する。ファイル配置を `v02/`・`v03/`・それ以外(共通)の 3 分類にし、両者を橋渡しするコーナーを設ける。作業資料 `knowledge_compiler_okf_v03_guide_v2.html` は実装完了後に削除する
+- 調査(2026-12-17)
+  - 公式 SPEC v0.3(open-knowledge-format)でガイドの主張を裏取りした。v0.3 の確定事項: 適合ルール(§11)、信頼階層は現在検証(`verified[].at >= generated.at`)のみで判定(§5.3)、アクター識別子(§7)、自己記述バンドル(§8.1)、`superseded_by`(§5.4)、パス解決の統一(§6)、拡張キー `x-<producer>-<name>`(§4.1)、破壊的変更は 2 点+フォールバック(§13.1)
+  - Knowledge Compiler 固有要素(4 層ボールトの `raw/`、`x-kc-*` エッジ、BM25/グラフ検索、WebGL、MCP、ベンチマーク数値)は仕様外と峻別した
+- 配置移設(`git mv` で履歴を保持)
+  - `concepts/` → `v02/concepts/`、`okf/` → `v02/okf/`、`tutorial/00–03` → `v02/tutorial/`
+  - 共通側に残置: `tutorial/` の 04・05・Synergy・Vision・AI 視点コラム・実践事例・コラム、`tools/`、`assets/`、`_extensions/`、`pipeline/`、LP・Editor・ルート文書群
+  - 旧URLスタブを設置: 旧 `concepts/*.qmd`(6 件)と旧 `tutorial/00–03`(4 件)に meta refresh のスタブを置き、新位置へ誘導する。次期リリースでの除去を予定する
+  - 旧バンドルURL(`/okf/...`)はスタブを置かず削除し、新位置 `v02/okf/` を橋渡し章と本記録で明示する
+- ツール拡張
+  - `tools/okf-version.json`: `supported` に `0.3` を追加し、`systems`(v02/v03 の版・概念の場所・生成先・v03 のタイトル/説明/ライセンス)を新設。`current` は 0.2 据置
+  - `tools/stamp-okf.mjs`: `--system v02|v03`(既定 v02)で系統ごとに生成。v0.3 ではルート `index.md` に自己記述メタデータを併記する(SPEC §8.1)
+  - `tools/validate-okf.mjs`: RULES に `"0.3"` を追加。`type` 無しファイルのスキップ(警告)、信頼階層の現在検証判定と履歴警告、アクター形式の警告、`superseded_by` の解決+deprecated 併用警告、`stale_after` 解釈不能の警告、パス解決の統一(絶対URL/ルート絶対/相対+宣言版 0.2 以下のフォールバック)。既定の検証対象を `v02/okf` に更新。ルート絶対パスの解決は 0.2 系統にも適用した(従来は外部扱いでスキップ)
+  - `tools/gen-peek.mjs`: 参照先を `v02/okf/concepts` に更新し、カードのリンクを `v02/concepts/*.html` に変更
+  - `pipeline/src/learn.mjs`・`extract.mjs`: 学習対象を `_site/v02/concepts` に更新
+- v0.3 サンプル系統(`v03/concepts/`、計 7 概念)
+  - v0.2 の 6 概念を複製し変換: `verified` を検証イベントの配列形式に、`stale_after` を date-time 形式(`"2026-12-31T00:00:00Z"`)に統一
+  - `api-overview`: 拡張キー `x-okf-seedling-owner` を追加し、`sources` に `author` / `last_modified` を併記
+  - `attested-computation`: `executor.resource` / `attester.resource` をルート絶対形式(`/references/...`)にし、`sources` に信頼シグナルと `usage_window` を併記
+  - `legacy-get-user`(新規): `status: deprecated` + `superseded_by: /concepts/api-endpoint.md` のライフサイクル実例
+  - 型名と必須見出しは両系統で同一レジストリ(`tools/okf-types.json`)を維持
+- サイト導線
+  - ナビゲーションを再編: Concepts を (v0.2)/(v0.3) の 2 メニューに分割し、Tutorial メニューに橋渡し章を追加
+  - LP: 冒頭説明を両版表記に更新し、「まず読んでほしい」に v0.3 読者の橋渡し導線を追加。「OKF v0.3 と橋渡し」節を新設し、概念型表に v0.3 版リンクを併記。内部リンクと Peek の参照先を移設先へ更新
+  - 橋渡し章 `tutorial/bridge-v02-v03.qmd`(共通側に新設): 系統の対応表、破壊的変更 2 点とフォールバック、変換手順チェックリスト、v0.3 サンプルの実例、Knowledge Compiler との関係の留保、両系統の検証コマンド
+- インフラ
+  - CI 両ワークフロー: 検証を両系統実行し、バンドル同期チェックの対象を `v02/okf`・`v03/okf` の concepts と index に拡張
+  - `_quarto.yml` の post-render で両系統を生成。`_quarto.yml` の説明文とフッターを両版表記に更新
+  - `.quartoignore`: 生成物除外を `v02/okf/`・`v03/okf/` に更新(テンプレート配布時は両系統のソースを含み、生成バンドルは含まない)
+  - README 日英: OKF v0.3 バッジを追加し、概要・主な特徴・学習順序リンク・リポジトリ構成を 3 分類の表記に更新
+- 決定事項
+  - `current` は 0.2 据置。v0.3 系統は `supported` と明示切替で扱い、既存利用者の生成物を壊さない
+  - KC 固有要素は橋渡し章での紹介に留め、実験導入はしない(実際にその拡張を読む消費者が現れてから判断)
+  - 自動変換ツール(`migrate-v02-to-v03`)の実装は見送り、手順チェックリストの提示に留めました
+  - 版数バンプは v0.5.0 とし、管理者の状態確認を経て実施する(M22 追記のとおり実施済み)
+- 検証
+  - `quarto render` 成功。生成HTMLでスタブの meta refresh(旧URL→新URL)と橋渡し章・v03 概念ページの生成を確認
+  - `validate-okf` は v0.2(8 ファイル)・v0.3(9 ファイル)とも警告ゼロで通過。`gen-schema --check` 通過
+  - スタンプ再生成で両バンドルの同期を確認(`v02/okf/log.md` の日付ノイズは復元し、`v03/okf/log.md` は初回エントリを保持)
+  - 内部リンクを全件走査し、移設先の解決を確認(スタブの HTML リンクは出力先の存在で確認)。外部リンク(SPEC/KC リポジトリ)は HTTP 200
+  - タイポチェック: codespell 0 件。textlint(二重助詞・接続助詞)は新規指摘なし(README の並列表現 1 件は既存の文体警告で誤字ではない)。能動態スキャンも橋渡し章・v03 概念・LP に残存なし。`git diff --check` クリーン
+- 未検証
+  - 知覚的な見た目レビュー(人手/画像レビュー)は未実施。生成HTML・リンク解決・検証出力の確認の範囲
+  - 旧バンドルURLの外部利用者への影響は、橋渡し章と本記録での案内の範囲。自動変換ツールと KC 拡張の実験導入は未実施
+
+### M22 追記(2026-12-17): 能動態の徹底点検と 3D 可視化
+
+- 能動態スタイルの徹底点検(全文スキャンで再確認)
+  - 取りこぼしていた受動態を修正した: 00 章の「書かれます」、LP の「自動生成され」「構成され」「展開され」、検証警告文の「反映されません」、Peek コメントの「置かれた」、AI #2 の「再利用され」、実践事例の「参照のされ方」、DEV-MEMO 旧表の「生成され」
+  - 移設に伴う旧パス表記(`okf/`・`concepts/` のままの箇所)を `v02/` 前缀へ統一した(LP・00/01 章・Editor・Synergy・AI #1 の自サイト記述など)
+  - 残置した例外: Cloudflare エラー引用、REA 適用範囲の引用「許可されたソフト」、潜在形(できる・読める等)、状態描写(更新されているが育っていない等)
+- 3D 可視化の導入
+  - `tools/gen-bundle-graph3d.mjs`(新規): 両系統の概念ソースからノード(13概念)とエッジ(本文リンク・`superseded_by`・版間同概念対応、計 16 本)を抽出し、自己完結 HTML を生成する生成器
+  - `assets/archify/bundle-graph-3d.html`: Canvas 3D 投影の対話型グラフ。ドラッグ回転・ホイール拡大縮小・クリックで詳細パネル(概念ページへのリンク付き)、版フィルター、回転 ON/OFF、`prefers-reduced-motion` の尊重、noscript フォールバックを備える。外部依存なし(CDN 不使用)
+  - 橋渡し章に「3D で見るバンドルグラフ」節と導線を追加し、LP の v0.3 節にもボタンを追加。`_quarto.yml` の resources に登録
+  - 検証: 生成 HTML のスクリプトを `node --check` で構文確認し、Chrome ヘッドレスのスクリーンショットで初期表示(両クラスタ・凡例・deprecated の赤環)を確認した。配置は版ごとの球殻分布に調整した
+
+## v0.5.0 リリース(2026-12-17)
+
+- 版数: 0.4.4 → **0.5.0**(`tools/tool-version.json` + README 日英バッジを更新)。管理者の状態確認を経て実施
+- v0.4.4 以降の主な内容
+  - OKF v0.2 系統と v0.3 系統の峻別管理: `v02/`・`v03/`・共通の 3 分類への完全移設、旧URLスタブ 10 件
+  - バリデータの v0.3 ルール(信頼階層・アクター・パス解決統一・`superseded_by`・拡張キー)、生成器の系統切替
+  - 橋渡し章(差分表・変換手順・移行チェックリスト)と v0.3 サンプル系統(7 概念)
+  - 3D バンドルグラフ(生成器 `tools/gen-bundle-graph3d.mjs` + 自己完結 HTML)
+  - 全文の能動態スタイルの徹底点検と旧パス表記の統一
+- 注意: 公開URLとバンドル配置が変わる変更です。旧バンドルURL(`/okf/...`)は廃止し、新位置を橋渡し章で案内します。旧ページURLはスタブで新位置へ誘導します

@@ -1,7 +1,8 @@
 # quarto use template でスキャフォールドする際に除外する項目
 node_modules/
 _site/
-okf/
+v02/okf/
+v03/okf/
 pipeline/
 .github/
 DEV-MEMO.md

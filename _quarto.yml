@@ -7,13 +7,15 @@ project:
     - assets/archify/dmm-concept-graph.html
     - assets/archify/dmm-monorepo-tree.html
     - assets/archify/dmm-delivery-flow.html
+    - assets/archify/bundle-graph-3d.html
   render:
     - "*.qmd"
     # notes/ は秘密領域のため公開物(_site)に絶対に含めない
     - "!notes/"
     - "!notes/**"
   post-render:
-    - node tools/stamp-okf.mjs
+    - node tools/stamp-okf.mjs --system v02
+    - node tools/stamp-okf.mjs --system v03
     - node tools/gen-peek.mjs
 
 website:
@@ -21,36 +23,54 @@ website:
   site-url: "https://okf-seedling.pages.dev/"
   repo-url: "https://github.com/watanabe3tipapa/okf-seedling"
   favicon: "assets/favicon-64.png"
-  description: "OKF（Open Knowledge Format）v0.2 準拠の知識バンドルを作成する Quarto テンプレートツール"
+  description: "OKF（Open Knowledge Format）v0.2 / v0.3 準拠の知識バンドルを作成する Quarto テンプレートツール"
   navbar:
     background: dark
     left:
       - href: index.qmd
         text: Home
-      - text: Concepts
+      - text: "Concepts (v0.2)"
         menu:
-          - href: concepts/api-overview.qmd
+          - href: v02/concepts/api-overview.qmd
             text: API Overview
-          - href: concepts/api-endpoint.qmd
+          - href: v02/concepts/api-endpoint.qmd
             text: API Endpoint
-          - href: concepts/api-schema.qmd
+          - href: v02/concepts/api-schema.qmd
             text: API Schema
-          - href: concepts/playbook.qmd
+          - href: v02/concepts/playbook.qmd
             text: Playbook
-          - href: concepts/metric.qmd
+          - href: v02/concepts/metric.qmd
             text: Metric
-          - href: concepts/attested-computation.qmd
+          - href: v02/concepts/attested-computation.qmd
             text: Attested Computation
+      - text: "Concepts (v0.3)"
+        menu:
+          - href: v03/concepts/api-overview.qmd
+            text: API Overview
+          - href: v03/concepts/api-endpoint.qmd
+            text: API Endpoint
+          - href: v03/concepts/api-schema.qmd
+            text: API Schema
+          - href: v03/concepts/playbook.qmd
+            text: Playbook
+          - href: v03/concepts/metric.qmd
+            text: Metric
+          - href: v03/concepts/attested-computation.qmd
+            text: Attested Computation
+          - href: v03/concepts/legacy-get-user.qmd
+            text: "Get User (Legacy, deprecated)"
       - text: Tutorial
         menu:
-          - href: tutorial/00-what-is-okf.qmd
+          - href: v02/tutorial/00-what-is-okf.qmd
             text: 0. What is OKF
-          - href: tutorial/01-create-bundle.qmd
+          - href: v02/tutorial/01-create-bundle.qmd
             text: 1. Create Bundle
-          - href: tutorial/02-concept-type.qmd
+          - href: v02/tutorial/02-concept-type.qmd
             text: 2. Concept Types
-          - href: tutorial/03-deploy.qmd
+          - href: v02/tutorial/03-deploy.qmd
             text: 3. Deploy
+          - href: tutorial/bridge-v02-v03.qmd
+            text: "橋渡し: v0.2 → v0.3"
           - href: tutorial/04-online-editor.qmd
             text: 4. Online Editor
           - href: tutorial/05-apple-notes.qmd
@@ -67,7 +87,7 @@ website:
       - href: editor.qmd
         text: "Editor"
   page-footer:
-    left: "OKF-seedling — OKF v0.2 準拠の知識バンドルを育てる Quarto テンプレート / MIT License / 2026 watanabe3tipapa"
+    left: "OKF-seedling — OKF v0.2 / v0.3 準拠の知識バンドルを育てる Quarto テンプレート / MIT License / 2026 watanabe3tipapa"
     right:
       - text: "GitHub リポジトリ"
         href: "https://github.com/watanabe3tipapa/okf-seedling"

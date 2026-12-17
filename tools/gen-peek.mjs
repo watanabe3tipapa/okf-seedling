@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 // gen-peek.mjs
-// post-render: okf/concepts/*.md -> 「知識の頭出し」データを _site/index.html に注入する。
+// post-render: v02/okf/concepts/*.md -> 「知識の頭出し」データを _site/index.html に注入する。
 //
-// LP の Peek セクションに置かれた <!--PEEK_DATA--> を
-// <script type="application/json" id="peek-data">...</script> に置き換える。
+// LP の Peek セクションの <!--PEEK_DATA--> を
+// <script type="application/json" id="peek-data">...</script> に置き換えます。
 // fetch を使わないため file:// でも動作し、描画時の非同期フラッシュがない。
 // プレースホルダが見つからない場合は警告のみで成功終了(CI 非破壊)。
 //
@@ -14,7 +14,7 @@ import { readdir, readFile, writeFile } from "node:fs/promises";
 import { resolve, join, basename } from "node:path";
 
 const ROOT = resolve(import.meta.dirname, "..");
-const BUNDLE_DIR = join(ROOT, "okf", "concepts");
+const BUNDLE_DIR = join(ROOT, "v02", "okf", "concepts");
 const SITE_INDEX = join(ROOT, "_site", "index.html");
 const PLACEHOLDER = "<!--PEEK_DATA-->";
 const INJECTED_RE =
@@ -69,7 +69,7 @@ async function main() {
   try {
     files = (await readdir(BUNDLE_DIR)).filter((f) => f.endsWith(".md"));
   } catch {
-    console.log("gen-peek: okf/concepts がない(先に stamp-okf.mjs を実行)。何もしない。");
+    console.log("gen-peek: v02/okf/concepts がない(先に stamp-okf.mjs を実行)。何もしない。");
     process.exit(0);
   }
 
@@ -87,7 +87,7 @@ async function main() {
       staleAfter: yaml.stale_after || "",
       tags: parseTags(yaml.tags),
       head: bodyHead(body),
-      url: `concepts/${basename(file, ".md")}.html`,
+      url: `v02/concepts/${basename(file, ".md")}.html`,
     });
   }
   items.sort((a, b) => a.id.localeCompare(b.id));
