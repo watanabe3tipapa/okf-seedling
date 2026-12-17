@@ -13,12 +13,24 @@ Quarto Editor PE を使い、ブラウザから OKF 概念ファイルを直接�
 
 1. GitHub OAuth で認証
 2. 自分の `okf-seedling` 派生リポジトリを選択
-3. `v02/concepts/*.qmd` を編集・コミット
+3. 対象系統の概念ファイル（`v03/concepts/*.qmd` または `v02/concepts/*.qmd`）を編集・コミット
 4. GitHub Actions が自動レンダリング・デプロイ
 
-### 概念雛形
+### 概念雛形（v0.3 系統・推奨）
 
-以下の雛形から編集を始められます。
+Quarto Editor PE は v0.3 系統に最適化しています。以下の雛形から編集を始められます。
+
+| 型 | ファイル |
+|---|---|
+| API Overview | `v03/concepts/api-overview.qmd` |
+| API Endpoint | `v03/concepts/api-endpoint.qmd` |
+| API Schema | `v03/concepts/api-schema.qmd` |
+| Playbook | `v03/concepts/playbook.qmd` |
+| Metric | `v03/concepts/metric.qmd` |
+| Attested Computation | `v03/concepts/attested-computation.qmd` |
+| Get User（Legacy, deprecated） | `v03/concepts/legacy-get-user.qmd` |
+
+### 概念雛形（v0.2 系統）
 
 | 型 | ファイル |
 |---|---|
@@ -28,6 +40,8 @@ Quarto Editor PE を使い、ブラウザから OKF 概念ファイルを直接�
 | Playbook | `v02/concepts/playbook.qmd` |
 | Metric | `v02/concepts/metric.qmd` |
 | Attested Computation | `v02/concepts/attested-computation.qmd` |
+
+深層リンクをまとめて生成するには `node tools/editor-link.mjs YOURNAME/my-knowledge-bundle --system v03`（`--system v02|all` も可）を使います。
 
 ::: {.callout-note}
 ## 注意

@@ -5,7 +5,7 @@
 okf-seedling は、あなたのドキュメントを OKF (Open Knowledge Format) 準拠の知識バンドルとして育て、エージェントにも人間にも読める形で公開する Quarto テンプレートツールです。
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![Version](https://img.shields.io/badge/version-v0.5.0-blue.svg)](https://github.com/watanabe3tipapa/okf-seedling/releases)
+[![Version](https://img.shields.io/badge/version-v0.5.1-blue.svg)](https://github.com/watanabe3tipapa/okf-seedling/releases)
 [![OKF](https://img.shields.io/badge/OKF-v0.2-8b5cf6.svg)](https://github.com/GoogleCloudPlatform/knowledge-catalog/blob/main/okf/SPEC.md)
 [![OKF v0.3](https://img.shields.io/badge/OKF-v0.3-2a9d8f.svg)](https://github.com/open-knowledge-format/open-knowledge-format/blob/main/SPEC.md)
 [![GitHub Pages](https://img.shields.io/badge/GitHub%20Pages-live-blue.svg)](https://watanabe3tipapa.github.io/okf-seedling/)
@@ -103,6 +103,8 @@ cd pipeline && npm install && npm run learn
 ## オンライン編集（Quarto Editor PE）
 
 ローカルに Quarto を入れなくても、ブラウザから OKF 概念ファイルを編集・コミットできます。[Quarto Editor PE](https://quarto-editor-pe.vercel.app/editor) が GitHub OAuth でリポジトリに直接アクセスするため、エディタ上での保存がそのまま GitHub へのコミットになり、GitHub Actions が自動レンダリング・デプロイまで行います。
+
+本リポジトリは Quarto Editor PE にとっての主要な上流リポジトリです。検証・バンドル生成ツール、`tools/okf-types.json` の型レジストリ、`tools/okf-version.json` の系統対応といった定義の正本をここで一元管理し、PE はそれらを verbatim で同梱して版単位に追随します。深層リンクの生成（`tools/editor-link.mjs`）も本リポジトリが担い、PE で編集したファイルは同じ CI の品質ゲート（両系統の検証・バンドル同期・スキーマ同期）を通ります。PE は v0.3 系統に最適化した消費者として接続し、正（SoT）は常に本リポジトリに置く分担です。
 
 - 公開サイトの[オンライン編集室](https://okf-seedling.pages.dev/editor.html)
 - 手順の詳細: [4. Online Editor で育てる](https://okf-seedling.pages.dev/tutorial/04-online-editor.html)

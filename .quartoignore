@@ -4,6 +4,7 @@ _site/
 v02/okf/
 v03/okf/
 pipeline/
+vault/
 .github/
 DEV-MEMO.md
 .DS_Store

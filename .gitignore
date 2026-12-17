@@ -11,6 +11,9 @@ pipeline/knowledge/
 # 秘密領域(ユーザー専用・git 管理・クローン対象外)
 /notes/
 
+# Vault の素材置き場(tools/vault.mjs のローカル作業領域。原本は git 管理しない)
+/vault/
+
 **/*.quarto_ipynb
 
 # Archify visual-check evidence (regenerable sidecars)

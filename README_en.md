@@ -5,7 +5,7 @@
 okf-seedling is a Quarto template tool that grows your documents into **OKF (Open Knowledge Format) compliant knowledge bundles**, readable by both agents and humans.
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![Version](https://img.shields.io/badge/version-v0.5.0-blue.svg)](https://github.com/watanabe3tipapa/okf-seedling/releases)
+[![Version](https://img.shields.io/badge/version-v0.5.1-blue.svg)](https://github.com/watanabe3tipapa/okf-seedling/releases)
 [![OKF](https://img.shields.io/badge/OKF-v0.2-8b5cf6.svg)](https://github.com/GoogleCloudPlatform/knowledge-catalog/blob/main/okf/SPEC.md)
 [![OKF v0.3](https://img.shields.io/badge/OKF-v0.3-2a9d8f.svg)](https://github.com/open-knowledge-format/open-knowledge-format/blob/main/SPEC.md)
 [![GitHub Pages](https://img.shields.io/badge/GitHub%20Pages-live-blue.svg)](https://watanabe3tipapa.github.io/okf-seedling/)
@@ -105,6 +105,8 @@ See [3. Deploy](https://watanabe3tipapa.github.io/okf-seedling/v02/tutorial/03-d
 ### Online editing (Quarto Editor PE)
 
 No local Quarto required — edit and commit OKF concept files straight from the browser. [Quarto Editor PE](https://quarto-editor-pe.vercel.app/editor) accesses your repository via GitHub OAuth, so saving in the editor commits to GitHub, and GitHub Actions renders and deploys automatically.
+
+This repository is the primary upstream repository for Quarto Editor PE. It owns the canonical definitions — the validation and bundle-generation tools, the type registry in `tools/okf-types.json`, and the system mapping in `tools/okf-version.json` — which the editor bundles verbatim and tracks release by release. It also generates the editor deep links (`tools/editor-link.mjs`), and files edited in the editor pass the same CI quality gates (both systems' validation, bundle-sync, and schema-sync checks). The editor connects as a v0.3-optimized consumer; the single source of truth always stays in this repository.
 
 - [Online editing room](https://okf-seedling.pages.dev/editor.html) on the public site
 - Step-by-step guide: [4. Grow bundles with the Online Editor](https://okf-seedling.pages.dev/tutorial/04-online-editor.html)

@@ -31,19 +31,21 @@ OKF や知識バンドルが初めての方は、この順で読んでくださ�
 3. [2. Concept Types](v02/tutorial/02-concept-type.qmd) — 6 種の型の書き方
 4. [3. Deploy](v02/tutorial/03-deploy.qmd) — 公開する
 5. [OKF × RAG Synergy](tutorial/okf-rag.qmd) — なぜエージェントに効くのか
+6. [Vault: 資料を知識バンドルに育てる](tutorial/vault-guide.qmd) — 資料を取り込んで検索できるようにする
+7. [コラム: 知識バンドルはどのように増殖するか](tutorial/column-proliferation.qmd) — 発展系の生まれ方と今後の展望
 
 **v0.3 系統で始める方へ:** [橋渡し: OKF v0.2 から v0.3 へ](tutorial/bridge-v02-v03.qmd) から読んでください。v0.2 と v0.3 の差分と移行手順をまとめています。
 
 ```{mermaid}
 flowchart LR
-    Q["v02/concepts/*.qmd<br>書く（1 概念 1 ファイル）"] --> L["quarto render"]
+    Q["v02・v03/concepts/*.qmd<br>書く（1 概念 1 ファイル）"] --> L["quarto render"]
     L --> H["_site/<br>人間用 HTML"]
-    L --> O["v02/okf/<br>機械用 OKF バンドル"]
+    L --> O["v02/okf/ + v03/okf/<br>機械用 OKF バンドル"]
     O --> V["validate-okf リンター<br>準拠 + 品質警告"]
 ```
 
 <noscript>
-  <p class="text-muted">図の流れ: <code>v02/concepts/*.qmd</code> を書く → <code>quarto render</code> → 人間用 HTML（<code>_site/</code>）と機械用 OKF バンドル（<code>v02/okf/</code>）を同時に生成 → <code>node tools/validate-okf.mjs</code> で準拠チェックと品質警告を実行。</p>
+  <p class="text-muted">図の流れ: <code>v02/concepts/*.qmd</code> と <code>v03/concepts/*.qmd</code> を書く → <code>quarto render</code> → 人間用 HTML（<code>_site/</code>）と機械用 OKF バンドル（<code>v02/okf/</code>・<code>v03/okf/</code>）を同時に生成 → <code>node tools/validate-okf.mjs</code> で系統ごとに準拠チェックと品質警告を実行。</p>
 </noscript>
 
 ::: {.callout-tip}
@@ -57,6 +59,15 @@ flowchart LR
 - レンダリングで **人間用 HTML** と **機械用 OKF バンドル** を二系統出力
 - **リンターツール**として準拠チェック + 鮮度・欠落の品質警告
 - GitHub Pages / Cloudflare Pages に並行デプロイ
+
+## Quarto Editor PE にとっての主要リポジトリ
+
+このリポジトリは、Quarto Editor PE の OKF ワークスペースの土台を担う **主要な上流リポジトリ**です。PE の OKF テンプレート・ブラウザ内検証・バンドル生成は、すべてここで定義した正本（canonical）をなぞって動作します。
+
+- **ツール一式の正本をここで定義します。** `tools/validate-okf.mjs`（v0.2/v0.3 両系統の検証ルール）、`tools/stamp-okf.mjs --system`（系統別バンドル生成）、`tools/gen-schema.mjs`、`_extensions/okf/` のメタデータフィルタ、`tools/okf-types.json` の型レジストリ、`tools/okf-version.json` の系統対応（`systems`）はこのリポジトリが唯一の定義元です。PE はこれらを verbatim で同梱し、同期スクリプトとドリフト検知で版単位に追随します。
+- **連携の契約もここが握ります。** PE への深層リンクは `tools/editor-link.mjs` が `systems` から生成し、PE で編集・コミットしたファイルはこのリポジトリと同じ CI（両系統の検証・バンドル同期ガード・スキーマ同期チェック）で品質を担保します。
+- **PE は v0.3 系統に最適化した消費者として接続します。** PE の新規作成は v03 既定（v02 選択可）で、検証来歴の編集や廃止概念の雛形など v0.3 の振る舞いに最適化しています。一方で、正（SoT）はこのリポジトリに置き、版の追随は「seedling のリリース → PE の同期」の順で進めます。この分担により、PE はオフラインでも同じ検証の考え方で動作しながら、常に本リポジトリの仕様実装に追随できます。
+- **連携先は Knowledge Compiler・Obsidian・Notion です。** 資料蓄積ツール `tools/vault.mjs` は本リポジトリ独自の実装で、接続面を汎用 Markdown + frontmatter に絞ります。KC は OKF v0.3 バンドルの消費者として、Obsidian はフォルダとノート群を開く閲覧・編集先として、Notion は Markdown ノートの書き出し先として、それぞれ連携します（互換を標榜するものではありません）。
 
 ## アーキテクチャ図（対話型）
 
@@ -137,11 +148,15 @@ flowchart LR
 
 本リポジトリは v0.2 系統（`v02/`）と v0.3 系統（`v03/`）を峻別して管理し、両者を橋渡し章で結びます。v0.3 では、エージェント編集に追従する信頼階層（現在検証のみで判定）、`superseded_by` によるライフサイクル、`index.md` の自己記述メタデータ、パス解決の統一ルール、`x-` 拡張キーの規約が加わります。[橋渡し章を読む](tutorial/bridge-v02-v03.qmd){.btn .btn-outline-primary .btn-sm role="button"} [v0.3 概念の例を見る](v03/concepts/api-overview.qmd){.btn .btn-outline-primary .btn-sm role="button"} [3Dバンドルグラフを開く](assets/archify/bundle-graph-3d.html){.btn .btn-outline-primary .btn-sm role="button" target="_blank" rel="noopener"}
 
+## 資料を Vault に蓄える最小実装
+
+本リポジトリ独自のツール `tools/vault.mjs` で、資料を「原本の保存 → 知識ノート化 → 目次 → 検索」の4層で蓄積できます。原本を SHA-256 ハッシュ付きで `vault/raw/` に保存し（同じ資料は二度取り込みません）、内容を `v03/concepts/` の OKF v0.3 ノートとして起こし、`vault query` で BM25 検索します。接続面は汎用 Markdown + frontmatter に絞り、Knowledge Compiler・Obsidian・Notion を連携先として想定しています（互換を標榜するものではありません）。[Vault の使い方を見る](tutorial/vault-guide.qmd){.btn .btn-outline-primary .btn-sm role="button"}
+
 ::: {.grid}
 
 ::: {.g-col-6 .g-col-md-4 .card}
 ## Create
-`quarto use template watanabe3tipapa/okf-seedling` でバンドルの雛形を生成します。`v02/concepts/*.qmd`・チュートリアル・検証スクリプトが一度に手に入り、続く `quarto render` で OKF バンドルまで作れます。[1. Create a Bundle の手順を見る](v02/tutorial/01-create-bundle.qmd)
+`quarto use template watanabe3tipapa/okf-seedling` でバンドルの雛形を生成します。`v02/concepts/*.qmd` と `v03/concepts/*.qmd` の雛形・チュートリアル・検証スクリプトが一度に手に入り、続く `quarto render` で OKF バンドルまで作れます。[1. Create a Bundle の手順を見る](v02/tutorial/01-create-bundle.qmd)
 :::
 
 ::: {.g-col-6 .g-col-md-4 .card}
@@ -167,6 +182,10 @@ OKF と RAG は競合ではなく、OKF バンドルが RAG の精度を左右�
 ## コラム: 「なえだねばこ」と「育苗室」
 
 育苗箱（なえだねばこ）と育苗室の概念と使い分けを整理するコラムです。規模と構造の話を中心に、自分の理解を深める行動を最優先に置くという企図を語ります。[コラムを読む](tutorial/column-seedling.qmd){.btn .btn-outline-primary .btn-sm role="button"}
+
+## コラム: 知識バンドルはどのように増殖するか
+
+テンプレートの複製、Quarto Editor PE 経由の派生、型レジストリと系統の拡張、バンドル同士の接続という 4 つの増殖経路と、今後の展望（v0.3 系統の普及、移行支援、拡張の留保）を語るコラムです。複製しても品質が落ちない設計の要点を整理します。[コラムを読む](tutorial/column-proliferation.qmd){.btn .btn-outline-primary .btn-sm role="button"}
 
 ## DeepSeek V4.1 Flash はこう考える
 
@@ -360,6 +379,7 @@ OKF バンドルは「1 概念 1 ファイル + frontmatter」なので、概念
 | [Playbook](v02/concepts/playbook.qmd) / [v0.3版](v03/concepts/playbook.qmd) | 手順書・対処手順 | 手順や判断を構造化したい。例: データ鮮度アラートを受け取ったときの triage 手順 |
 | [Metric](v02/concepts/metric.qmd) / [v0.3版](v03/concepts/metric.qmd) | 指標の定義 | 指標の定義・単元・鮮度を機械に解釈させたい。例: 売上総利益率（gross margin）の定義と更新周期 |
 | [Attested Computation](v02/concepts/attested-computation.qmd) / [v0.3版](v03/concepts/attested-computation.qmd) | 検証可能な計算定義 | 計算値の計算方法が正規か検証したい。例: 売上の集計 SQL を executor / attester 付きで記録し、再実行して照合する |
+| [Get User (Legacy)](v03/concepts/legacy-get-user.qmd)（v0.3 のみ） | 廃止済みエンドポイントのライフサイクル実例 | `status: deprecated` と `superseded_by` で後継へ誘導する書き方を確認したい。例: 旧 API を残したまま後継へ読み手を導く |
 
 ## Quick Start
 
@@ -381,10 +401,18 @@ quarto use template watanabe3tipapa/okf-seedling
 quarto render
 ```
 
-**Step 3.** 準拠チェック + 品質警告を実行します
+**Step 3.** 準拠チェック + 品質警告を実行します（系統ごとに行います）
 
 ```bash
-node tools/validate-okf.mjs
+node tools/validate-okf.mjs v02/okf
+node tools/validate-okf.mjs v03/okf
+```
+
+**Step 4（任意）.** 資料を取り込んで知識ノートに育てます
+
+```bash
+node tools/vault.mjs extract 資料.txt --title="四半期レビュー資料"
+node tools/vault.mjs query レビュー
 ```
 
 ::: {.callout-note}

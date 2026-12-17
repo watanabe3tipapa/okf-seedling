@@ -516,3 +516,60 @@ okf-seedling/                        ← quarto use template 対象 (ルート=Q
   - 3D バンドルグラフ(生成器 `tools/gen-bundle-graph3d.mjs` + 自己完結 HTML)
   - 全文の能動態スタイルの徹底点検と旧パス表記の統一
 - 注意: 公開URLとバンドル配置が変わる変更です。旧バンドルURL(`/okf/...`)は廃止し、新位置を橋渡し章で案内します。旧ページURLはスタブで新位置へ誘導します
+
+## M23: Quarto Editor PE との協調（v0.3-first 化と同期の仕組み）
+
+- 目的: リポジトリ `quarto-editor-pe` の Editor を OKF v0.3 系にマッチしたツールとして仕上げ、seedling（正本）と PE（消費者）の協調を仕組み化する。本リポジトリの `current: 0.2` 据置と両系統管理は不変とし、PE は v03 を既定に最適化する分担とした。
+- seedling 側の変更
+  - `tools/editor-link.mjs`: 直書きの旧 `concepts/*.qmd` リスト（スタブを指す不具合）を廃止し、`tools/okf-version.json` の `systems` から対象ファイルを列挙するよう改めた。`--system v02|v03|all`（省略時は全系統）に対応し、出力パスの実在を CI で確認する前提を置いた。
+  - `editor.qmd`: v0.3 系統（推奨）の雛形表（`legacy-get-user` 含む）と v0.2 系統の表を併記し、editor-link の使い方を追記した。
+  - `tutorial/04-online-editor.qmd`: 概念ディレクトリ等の旧パス表記を系統表記（`v03/concepts/`・`v02/concepts/`）へ更新し、橋渡し章への導線と `--system` の説明を追加した。
+- PE 側の追随（quarto-editor-pe DEV-MEMO §70）
+  - 同期スクリプト `scripts/sync-okf-upstream.mjs` で本リポジトリの正本ツール一式を verbatim 同梱し、`--check` でドリフトを検知する。由来は `src/okf/scaffold/UPSTREAM.json`（toolVersion 0.5.0）。
+  - 型レジストリと版・系統対応は echo せず同期 JSON を import する単一正本化。系統検出（`src/okf/systems.js`）を軸に検証・バンドル生成・テンプレート（v03 既定＋v02 選択可、ライブラリに両系統を登録）を系統対応化した。
+- 決定事項
+  - 連携は「ファイルツリー＋ディープリンクURL」のみとし、PE の実行時取得（常に最新化）は導入しない。オフライン・ローカルファーストを壊さないため、追随は版単位の同期コミットで行う。
+  - PE の新規作成は v03 既定。v02 プロジェクト（および旧ルート `concepts/` 配置）は読み込み・検証・編集の互換を維持する。
+
+### M23 追記(2026-12-17): PE にとっての主要リポジトリである旨の記述
+
+- 本リポジトリが Quarto Editor PE にとって主要な上流リポジトリである位置付けを、LP（`index.qmd` の「Quarto Editor PE にとっての主要リポジトリ」節）と README 日英（オンライン編集節）に明記した。
+- 根拠として、ツール一式（`validate-okf.mjs`・`stamp-okf.mjs`・`gen-schema.mjs`・`okf-meta.lua`）・型レジストリ・系統対応の正本を本リポジトリで定義すること、PE が verbatim 同梱と同期スクリプトで版単位に追随すること、深層リンク生成と CI 品質ゲートを本リポジトリが握ること、正（SoT）は本リポジトリに置き PE は v0.3 最適化の消費者として接続する分担を、能動態で記述した。
+- PE 側 LP の OKF パネルにも同旨の説明を補強した（PE の DEV-MEMO §71 参照）。
+
+### M23 追記2(2026-12-17): 増殖コラムの追加
+
+- 新規コラム `tutorial/column-proliferation.qmd` を追加した。知識バンドルの発展系の増殖経路（テンプレート複製、Quarto Editor PE 経由の派生、型レジストリと系統の拡張、バンドル同士の接続）と、品質ゲートが増殖の質を決める点、今後の展望（v0.3 系統の普及と `current` 切替の留保、自動変換ツールと KC 拡張の未導入、旧 URL スタブ整理）を、実施済みと展望を区別して記述した。
+- LP（`index.qmd`）にコラム節と導線を追加し、Tutorial ナビゲーションにも項目を足した。`quarto render` で新ページと LP からの導線の生成を確認した。
+
+## M24: Vault 最小実装（tools/vault.mjs）とガイド
+
+- 目的: 資料を構造化 Markdown 知識ベース OKF v0.3 として蓄積し、後から検索・参照できるようにする、本リポジトリ独自のツールを実装する。Knowledge Compiler・Obsidian・Notion を連携先として想定し、接続面を汎用 Markdown + frontmatter に絞る。KC 本体の複製でも互換を標榜するものでもない、あくまで独自ツールである。
+- 実装 (`tools/vault.mjs`)
+  - `extract <資料>`: 原本を `vault/raw/<sha256先頭12桁>-<名前>` にコピーし `manifest.json` に記録する。SHA-256 が一致する資料はキャッシュとして扱い、二重に取り込まない。テキスト形式は本文を埋め込み、バイナリ（PDF 等）は原本保存とその旨の明記に留める（要約はしない）。
+  - ノートは `v03/concepts/*.qmd` として生成する。型はレジストリから選べる（既定 Playbook）で、必須見出し・`generated`/`verified`（v0.3 の検証イベント配列）・`stale_after`（date-time）・`sources`（原本への相対参照）・拡張キー `x-okf-seedling-source-sha256` / `x-okf-seedling-source-name` を持つ。`vault/index.md` は取り込み一覧の目次として再生成する。
+  - `query`: BM25（依存なしの純粋 Node 実装、和文はバイグラム索引）で概念ノートを横断検索する。`list` は取り込み一覧を表示する。
+  - `vault/` はローカル作業領域のため `.gitignore` と `.quartoignore` で除外した。Git に残すのは育てたノートのみである。
+- 独自ツールであることの線引き（KC / Obsidian / Notion は連携先であり、傾倒先ではない）
+  - Knowledge Compiler・Obsidian・Notion を連携先として想定し、接続面は汎用 Markdown + YAML frontmatter に絞る。互換は標榜せず、`.obsidian/` 設定、`[[wikilink]]`、プラグイン、Notion 専用書式、KC 固有命名空間 `x-kc-*` 等への依存は入れない。拡張キーは `x-okf-seedling-*` という独自のものにした。「Vault」は資料の置き場を指す呼び名に過ぎず、出力は seedling 正規の v03 概念ファイルである。LP・ガイド・ツール冒頭コメントの表記も「本リポジトリ独自のツール、連携先は KC/Obsidian/Notion」に統一した。
+- 文書
+  - ガイド `tutorial/vault-guide.qmd` を新設し、4 層対応・使い方・向き不向き・上記の線引きを明記した。LP（`index.qmd`）の OKF v0.3 と橋渡しの後に導線を追加した。
+  - 増殖コラムの展望（KC 拡張の留保）を、最小実装の追加に合わせて更新した。
+- 検証
+  - サンプル資料で `extract` → `list` → `query` → 再取り込み（キャッシュ）を通しで確認し、生成ノートを含めて `quarto render` → `validate-okf.mjs v03/okf` が PASS することを確認した（検証用生成物は作業後に除去・復元済み）。
+  - 未検証: PDF 等バイナリの本文抽出は対象外（原本保存のみ）。大規模資料での検索精度は未評価。
+
+### M24 追記(2026-12-17): 両 LP のコンテンツ補完
+
+- seedling LP（`index.qmd`）: 読む順番に Vault ガイドと増殖コラムを追加し、流れ図と代替文を両系統表記に更新した。主要リポジトリ節に連携先（Knowledge Compiler / Obsidian / Notion）の bullet を追加し、Create カードは両系統の雛形表記に、概念型表には廃止概念（`legacy-get-user`、v0.3 のみ）の行を足した。Quick Start は系統別検証コマンドと任意の Vault 取り込み手順に更新した。
+- PE LP との整合: 両 LP で「正は seedling、PE は v0.3 最適化の消費者、連携先は KC/Obsidian/Notion、接続面は汎用 Markdown + frontmatter」という位置付けを統一した（PE 側の詳細は PE の DEV-MEMO §72）。
+
+## v0.5.1 リリース(2026-12-17)
+
+- 版数: 0.5.0 → **0.5.1**(`tools/tool-version.json` + README 日英バッジを更新)
+- v0.5.0 以降の主な内容
+  - Quarto Editor PE との協調: `tools/editor-link.mjs` の `systems` 導出対応（`--system v02|v03|all`）、`editor.qmd`・チュートリアル 04 の両系統表記、CI への深層リンク先実在チェック追加（M23）
+  - 独自ツール `tools/vault.mjs`（資料の原本保存・ノート化・目次・BM25 検索の4層。連携先は Knowledge Compiler / Obsidian / Notion、接続面は汎用 Markdown + frontmatter）とガイド `tutorial/vault-guide.qmd`（M24）
+  - コラム「知識バンドルはどのように増殖するか」（`tutorial/column-proliferation.qmd`）と LP 導線の追加
+  - 両 LP のコンテンツ補完（本リポジトリが PE にとっての主要上流である旨の記述、Vault 節、連携先の特記など）
+- 対応する PE 側の版は v0.7.15（同梱ピンは本版 0.5.1 に追随）

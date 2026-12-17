@@ -1,0 +1,60 @@
+---
+title: "Vault: 資料を知識バンドルに育てる最小実装"
+description: "資料を原本保存・ノート化・目次・検索の4層で蓄積する、本リポジトリ独自ツール tools/vault.mjs の使い方"
+---
+
+# Vault: 資料を知識バンドルに育てる最小実装
+
+::: {.callout-note}
+## この実装の位置づけ
+
+- 本ページの `tools/vault.mjs` は、**本リポジトリ独自のツール**です。資料を構造化された Markdown 知識ベース（OKF v0.3）に変換し、後から検索・参照できるようにするという発想を、seedling の作法に沿って独自に実装しました。Knowledge Compiler（KC）本体でも、KC・Obsidian の互換を標榜するものでもありません。
+- **連携先は Knowledge Compiler・Obsidian・Notion です。** 接続面は汎用 Markdown + YAML frontmatter に絞ります。出力ノートは seedling 正規の `v03/concepts/*.qmd` であり、`.obsidian/` 設定や専用プラグイン等には依存しません。KC 固有の命名空間（`x-kc-*`）も使わず、拡張キーは `x-okf-seedling-source-sha256` / `x-okf-seedling-source-name` という独自のものです。
+  - **Knowledge Compiler:** OKF v0.3 バンドルの消費者として本ツールの生成物を読み進められます。本ツールは KC の着想を参考にしつつ、KC の検索基盤や命名空間には依存しません。
+  - **Obsidian:** `vault/` とノート群をフォルダとして開いて閲覧・編集できます。本ツールは Obsidian の専用機能（wikilink・プラグイン等）を前提にせず、連携は「フォルダと Markdown ファイルを共有する」形に留めます。
+  - **Notion:** Markdown ノートを書き出し先として取り込めます。取り込み形式は汎用 Markdown に寄せ、Notion 専用の書式には依存しません。
+:::
+
+## 4 層の対応
+
+| 層 | 本ツールの言葉 | 実体 |
+|---|---|---|
+| 1. 原本 | `raw/` に資料をハッシュ付きで保存 | `vault/raw/<sha256先頭12桁>-<ファイル名>` + `manifest.json`（SHA-256 全文で重複排除） |
+| 2. ノート | `wiki/` に構造化した Markdown ノート | `v03/concepts/*.qmd`（OKF v0.3 ノート。型レジストリの型・必須見出しに沿う） |
+| 3. 目次 | `index.md` で全体を俯瞰 | `vault/index.md`（取り込み一覧）+ 生成バンドルの `v03/okf/index.md` |
+| 4. 信頼メタデータ | ノート間の信頼関係 | frontmatter の `generated` / `verified`（v0.3 の現在検証）と `x-okf-seedling-*` 拡張キー、`sources`（原本への参照） |
+
+## 使い方
+
+資料を取り込むと、原本のコピーとノートが同時に生まれます。
+
+```bash
+node tools/vault.mjs extract 資料.pdf --title="四半期レビュー資料"
+node tools/vault.mjs extract メモ.txt --type=Playbook
+```
+
+- 同じ内容を 2 回取り込むと、SHA-256 が一致するためキャッシュとして扱い、新しいノートを作りません
+- テキスト形式（`.md` / `.txt` / `.csv` / `.json` など）は本文をノートに埋め込みます。PDF 等のバイナリは原本を保存し、本文抽出は行わず、その旨をノートに明記します（起こした本文を貼れば知識として育ちます）
+- ノートはドラフト（`status: draft`）として生まれます。その後の編集・検証・公開は通常の概念ファイルと同じ流れです（`quarto render` → `node tools/validate-okf.mjs v03/okf`）
+
+検索と一覧:
+
+```bash
+node tools/vault.mjs query partition pruning
+node tools/vault.mjs list
+```
+
+`query` は BM25（依存なしの純粋な Node 実装）で `v03/concepts/` のノートを横断検索します。和文は文字バイグラムで索引付けします。
+
+## 向いた使い方・向かない使い方
+
+- **向く使い方:** 会議資料や調査メモを「捨てずに後から検索できる形」に残したいとき。原本のハッシュが来歴の証跡になり、ノートは通常の OKF バンドルとして検証・公開できます
+- **向かない使い方:** PDF の自動要約・表抽出など、資料の意味理解まで自動化したいとき。本実装は要約しません（本文をそのまま埋め込むか、原本保存に留めます）。要約や再構成は人間またはエージェントがノートを編集して行います
+
+`vault/` はローカル専用の作業領域です（`.gitignore` と `.quartoignore` で除外します）。Git に残すのは、育てたノート（`v03/concepts/*.qmd`）です。
+
+## 関連
+
+- [橋渡し: OKF v0.2 から v0.3 へ](bridge-v02-v03.qmd)
+- [コラム: 知識バンドルはどのように増殖するか](column-proliferation.qmd)
+- [4. Online Editor で育てる](04-online-editor.qmd)

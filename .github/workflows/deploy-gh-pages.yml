@@ -30,6 +30,11 @@ jobs:
         run: |
           node tools/validate-okf.mjs v02/okf
           node tools/validate-okf.mjs v03/okf
+      - name: Check editor deep-link targets exist
+        run: |
+          node tools/editor-link.mjs ci/okf-seedling | grep 'File :' | awk '{print $3}' | while read -r f; do
+            if [ ! -f "$f" ]; then echo "::error::editor-link target missing: $f"; exit 1; fi
+          done
       - name: Check OKF bundles are in sync
         run: |
           if [ -n "$(git status --porcelain -- v02/okf/concepts v02/okf/index.md v03/okf/concepts v03/okf/index.md)" ]; then

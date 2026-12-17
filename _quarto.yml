@@ -79,6 +79,8 @@ website:
             text: "実践事例: DMM"
           - href: tutorial/column-seedling.qmd
             text: "コラム: なえだねばこと育苗室"
+          - href: tutorial/column-proliferation.qmd
+            text: "コラム: 知識バンドルの増殖と展望"
       - href: tutorial/okf-rag.qmd
         text: Synergy
       - href: tutorial/why-seedling.qmd
